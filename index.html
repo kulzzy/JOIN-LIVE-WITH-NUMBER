@@ -3,1709 +3,1254 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#06152d">
+<meta name="theme-color" content="#071426">
 
-<title>Kulzzy Radio | World Calls</title>
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-<!-- International Phone Input -->
-<link rel="stylesheet"
-href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/css/intlTelInput.css">
+<title>Kulzzy Radio | Celebrate Yourself Live On-Air</title>
 
 <style>
-*{box-sizing:border-box}
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+:root{
+    --navy:#061426;
+    --navy2:#0b2039;
+    --gold:#d8b45a;
+    --gold2:#f5df9a;
+    --white:#fff;
+    --muted:#aebdce;
+    --green:#27d99a;
+    --red:#ff6262;
+}
 
 html,body{
-margin:0;
-padding:0;
-width:100%;
-min-height:100%;
-overflow-x:hidden;
+    min-height:100%;
+    width:100%;
 }
 
 body{
-background:#06152d;
-color:#fff;
-font-family:Arial,Helvetica,sans-serif;
--webkit-font-smoothing:antialiased;
-}
-
-#kulzzyLiveCommunity{
-width:100%;
-max-width:100%;
-min-height:100vh;
-overflow:hidden;
-background:
-radial-gradient(ellipse at 50% 0%,rgba(255,208,0,.10),transparent 48%),
-linear-gradient(180deg,#071a35,#020b19);
-}
-
-#kulzzyLiveCommunity *{
-box-sizing:border-box;
-}
-
-/* =================================
-   PREMIUM WORLD CALLS HEADER
-================================= */
-
-.kulzzy-header{
-position:relative;
-width:100%;
-padding:27px 15px 22px;
-text-align:center;
-overflow:hidden;
-border-bottom:1px solid rgba(255,208,0,.22);
-background:
-linear-gradient(135deg,#0b2345,#06152d 60%,#102b4d);
-}
-
-.kulzzy-header:before{
-content:"";
-position:absolute;
-top:0;
-left:0;
-width:100%;
-height:3px;
-background:linear-gradient(
-90deg,
-transparent,
-#b8860b,
-#ffe38a,
-#ffd000,
-#b8860b,
-transparent
-);
-}
-
-.kulzzy-header:after{
-content:"";
-position:absolute;
-bottom:0;
-left:15%;
-width:70%;
-height:1px;
-background:linear-gradient(
-90deg,
-transparent,
-rgba(255,208,0,.7),
-transparent
-);
-}
-
-.kulzzy-header-icon{
-width:65px;
-height:65px;
-margin:0 auto 10px;
-display:flex;
-align-items:center;
-justify-content:center;
-border-radius:50%;
-border:2px solid #d9aa32;
-background:linear-gradient(145deg,#18365d,#07152d);
-box-shadow:
-0 0 25px rgba(255,208,0,.16),
-inset 0 0 15px rgba(255,208,0,.08);
-font-size:34px;
-}
-
-.kulzzy-header-brand{
-font-size:clamp(25px,6vw,39px);
-font-weight:1000;
-letter-spacing:3px;
-color:#f6d36a;
-text-shadow:0 2px 15px rgba(255,208,0,.18);
-}
-
-.kulzzy-header-world{
-margin-top:3px;
-font-size:clamp(16px,4vw,23px);
-font-weight:900;
-letter-spacing:5px;
-color:#fff;
-}
-
-.kulzzy-global-badge{
-display:inline-flex;
-align-items:center;
-justify-content:center;
-gap:7px;
-margin-top:15px;
-padding:8px 17px;
-border:1px solid rgba(255,208,0,.55);
-border-radius:30px;
-background:rgba(255,208,0,.08);
-color:#ffdc70;
-font-size:11px;
-font-weight:900;
-letter-spacing:1.5px;
-}
-
-.kulzzy-slogan{
-margin-top:14px;
-font-size:11px;
-font-weight:900;
-letter-spacing:2px;
-color:#fff;
-}
-
-.kulzzy-header-description{
-max-width:440px;
-margin:13px auto 0;
-color:#b9c8dc;
-font-size:13px;
-line-height:1.6;
-}
-
-/* =================================
-   MAIN PAGE INTRODUCTION
-================================= */
-
-.kulzzy-main{
-width:100%;
-max-width:950px;
-margin:0 auto;
-padding:22px 13px 35px;
-}
-
-.kulzzy-main-title{
-text-align:center;
-margin:0;
-font-size:clamp(25px,6vw,43px);
-line-height:1.15;
-font-weight:1000;
-letter-spacing:1px;
-color:#ffdc70;
-text-shadow:0 3px 20px rgba(255,208,0,.12);
-}
-
-.kulzzy-main-description{
-max-width:550px;
-margin:10px auto 22px;
-text-align:center;
-color:#c5d2e4;
-font-size:14px;
-line-height:1.7;
-}
-
-/* =================================
-   CALLING PICTURES
-================================= */
-
-.kulzzy-call-pictures{
-width:100%;
-display:grid;
-grid-template-columns:repeat(3,1fr);
-gap:9px;
-margin:0 0 20px;
-}
-
-.kulzzy-call-picture{
-position:relative;
-height:135px;
-overflow:hidden;
-border-radius:13px;
-border:1px solid rgba(255,208,0,.35);
-background:#001d40;
-}
-
-.kulzzy-call-picture img{
-width:100%;
-height:100%;
-display:block;
-object-fit:cover;
-}
-
-.kulzzy-call-picture-overlay{
-position:absolute;
-left:0;
-right:0;
-bottom:0;
-padding:22px 5px 9px;
-background:linear-gradient(transparent,rgba(0,0,0,.85));
-color:#fff;
-font-size:11px;
-font-weight:900;
-text-align:center;
-}
-
-/* =================================
-   CALLING SECTION
-================================= */
-
-.kulzzy-call-card{
-width:100%;
-max-width:570px;
-margin:0 auto;
-padding:22px 17px;
-border:1px solid rgba(255,208,0,.35);
-border-radius:20px;
-background:
-linear-gradient(145deg,rgba(17,43,77,.98),rgba(3,17,37,.98));
-box-shadow:
-0 15px 45px rgba(0,0,0,.3),
-inset 0 1px 0 rgba(255,255,255,.06);
-}
-
-.kulzzy-card-top{
-text-align:center;
-margin-bottom:19px;
-}
-
-.kulzzy-card-icon{
-width:58px;
-height:58px;
-margin:0 auto 10px;
-display:flex;
-align-items:center;
-justify-content:center;
-border-radius:50%;
-background:rgba(255,208,0,.09);
-border:1px solid rgba(255,208,0,.5);
-font-size:28px;
-}
-
-.kulzzy-card-heading{
-font-size:21px;
-font-weight:1000;
-color:#ffdc70;
-letter-spacing:1px;
-}
-
-.kulzzy-card-subheading{
-margin-top:6px;
-color:#b7c8dc;
-font-size:12px;
-line-height:1.6;
-}
-
-/* =================================
-   INTERNATIONAL PHONE INPUT
-================================= */
-
-.kulzzy-label{
-display:block;
-margin-bottom:9px;
-color:#fff;
-font-size:13px;
-font-weight:900;
-}
-
-.kulzzy-phone-wrap{
-width:100%;
-}
-
-.iti{
-width:100%;
-display:block;
-}
-
-.iti__tel-input,
-#kulzzyLiveCommunity .kulzzy-phone{
-width:100%!important;
-height:55px!important;
-padding:12px 13px!important;
-border:1px solid #49678b!important;
-border-radius:11px!important;
-background:#03152e!important;
-color:#fff!important;
-font-size:16px!important;
-outline:none!important;
-}
-
-.iti__tel-input:focus{
-border-color:#ffd000!important;
-box-shadow:0 0 0 3px rgba(255,208,0,.10);
-}
-
-.iti__country-list{
-max-width:calc(100vw - 40px)!important;
-background:#09213f!important;
-border:1px solid #c49a34!important;
-color:#fff!important;
-z-index:9999!important;
-}
-
-.iti__country{
-color:#fff!important;
-padding:9px 12px!important;
-}
-
-.iti__country:hover,
-.iti__country.iti__highlight{
-background:#183b65!important;
-}
-
-.iti__search-input{
-width:100%;
-padding:10px;
-background:#03152e;
-color:#fff;
-border:1px solid #c49a34;
-outline:none;
-}
-
-.iti__dial-code{
-color:#ffdc70!important;
-}
-
-.kulzzy-phone-hint{
-margin-top:9px;
-color:#9fb3cd;
-font-size:11px;
-line-height:1.6;
-}
-
-/* =================================
-   JOIN BUTTON
-================================= */
-
-.kulzzy-join-button{
-width:100%;
-min-height:56px;
-margin-top:19px;
-padding:12px;
-border:0;
-border-radius:12px;
-background:linear-gradient(135deg,#ffe58a,#ffd000,#d69c00);
-color:#06152d;
-font-size:15px;
-font-weight:1000;
-letter-spacing:.7px;
-cursor:pointer;
-box-shadow:0 6px 20px rgba(255,208,0,.16);
-transition:.2s;
-}
-
-.kulzzy-join-button:active{
-transform:scale(.98);
-}
-
-.kulzzy-join-button:disabled{
-opacity:.55;
-cursor:not-allowed;
-}
-
-/* =================================
-   SECURITY / INFO
-================================= */
-
-.kulzzy-security-note{
-display:flex;
-align-items:center;
-justify-content:center;
-gap:7px;
-margin-top:17px;
-color:#a8bbd3;
-font-size:11px;
-text-align:center;
-line-height:1.6;
-}
-
-/* =================================
-   STATUS BOX
-================================= */
-
-.kulzzy-status-box{
-width:100%;
-margin-top:18px;
-padding:20px 13px;
-text-align:center;
-border:1px solid rgba(255,208,0,.35);
-border-radius:15px;
-background:#03152e;
-}
-
-.kulzzy-status-icon{
-font-size:43px;
-margin-bottom:10px;
-}
-
-.kulzzy-status-title{
-font-size:21px;
-font-weight:1000;
-color:#ffdc70;
-margin-bottom:8px;
-}
-
-.kulzzy-status-text{
-color:#c5d2e4;
-font-size:13px;
-line-height:1.7;
+    min-height:100vh;
+    padding:24px 15px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:Arial,Helvetica,sans-serif;
+    color:var(--white);
+    background:
+        radial-gradient(ellipse at 50% 0%,#193451 0%,transparent 55%),
+        linear-gradient(145deg,#030b16,#071a30 55%,#020914);
+}
+
+.page{
+    width:100%;
+    max-width:510px;
+    margin:auto;
+}
+
+.call-card{
+    position:relative;
+    overflow:hidden;
+    width:100%;
+    padding:30px 23px;
+    border:1px solid rgba(216,180,90,.55);
+    border-radius:25px;
+    background:linear-gradient(155deg,rgba(17,42,68,.98),rgba(5,17,32,.99));
+    box-shadow:
+        0 20px 65px rgba(0,0,0,.48),
+        0 0 28px rgba(216,180,90,.09),
+        inset 0 0 30px rgba(255,255,255,.018);
+}
+
+.call-card:before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:12%;
+    width:76%;
+    height:2px;
+    background:linear-gradient(90deg,transparent,var(--gold2),transparent);
+}
+
+.card-content{
+    position:relative;
+    z-index:1;
+}
+
+.eyebrow{
+    text-align:center;
+    color:var(--gold2);
+    font-size:11px;
+    font-weight:bold;
+    letter-spacing:3px;
+    margin-bottom:15px;
+}
+
+h1{
+    text-align:center;
+    color:#fff;
+    font-size:clamp(23px,6vw,32px);
+    line-height:1.25;
+    font-weight:900;
+    letter-spacing:.3px;
+    margin-bottom:12px;
+}
+
+.gold-line{
+    width:75px;
+    height:3px;
+    border-radius:10px;
+    background:linear-gradient(90deg,var(--gold),var(--gold2));
+    margin:19px auto 25px;
+}
+
+.description{
+    color:#c1ccda;
+    text-align:center;
+    font-size:14px;
+    line-height:1.7;
+    margin-bottom:25px;
+}
+
+.field-label{
+    display:block;
+    color:var(--gold2);
+    font-size:12px;
+    font-weight:bold;
+    letter-spacing:1px;
+    margin:0 0 9px;
+}
+
+.country-select,
+.phone-input{
+    display:block;
+    width:100%;
+    min-height:54px;
+    border:1px solid rgba(216,180,90,.35);
+    border-radius:12px;
+    background:#08182a;
+    color:#fff;
+    font-size:16px;
+    outline:none;
+    transition:.2s;
 }
 
-.kulzzy-mic-controls{
-margin-top:20px;
+.country-select{
+    padding:0 13px;
+    margin-bottom:19px;
 }
 
-.kulzzy-mic-button{
-width:100%;
-min-height:53px;
-padding:12px;
-border:0;
-border-radius:11px;
-background:linear-gradient(135deg,#ffe58a,#ffd000);
-color:#06152d;
-font-size:14px;
-font-weight:1000;
-cursor:pointer;
-}
-
-.kulzzy-mic-button.muted{
-background:#bd2020;
-color:#fff;
-}
-
-.kulzzy-mic-button:disabled{
-opacity:.55;
-cursor:not-allowed;
-}
-
-.kulzzy-mic-status{
-margin-top:10px;
-color:#b8c9dd;
-font-size:12px;
-line-height:1.6;
-}
+.phone-input{
+    padding:0 16px;
+    letter-spacing:1px;
+}
 
-.kulzzy-error{
-margin-top:12px;
-color:#ff8b8b;
-font-size:12px;
-line-height:1.6;
-text-align:center;
+.country-select:focus,
+.phone-input:focus{
+    border-color:var(--gold2);
+    box-shadow:0 0 0 3px rgba(216,180,90,.10);
 }
 
-.kulzzy-hidden{
-display:none!important;
+.phone-input::placeholder{
+    color:#71839a;
 }
 
-/* =================================
-   FOOTER
-================================= */
-
-.kulzzy-footer{
-padding:22px 12px;
-text-align:center;
-border-top:1px solid rgba(255,208,0,.18);
-background:#030d1d;
-}
+.phone-help{
+    color:#91a3b8;
+    font-size:11px;
+    line-height:1.6;
+    margin-top:8px;
+}
+
+.call-button{
+    width:100%;
+    min-height:60px;
+    margin-top:24px;
+    border:0;
+    border-radius:14px;
+    background:linear-gradient(115deg,#a77a25,#f1d47d,#c49a43);
+    color:#101a27;
+    font-size:18px;
+    font-weight:900;
+    letter-spacing:2px;
+    cursor:pointer;
+    box-shadow:0 8px 25px rgba(216,180,90,.2);
+    transition:transform .2s,filter .2s;
+}
+
+.call-button:active{
+    transform:scale(.98);
+}
+
+.call-button:disabled{
+    opacity:.55;
+    cursor:not-allowed;
+}
 
-.kulzzy-footer-brand{
-color:#ffdc70;
-font-size:15px;
-font-weight:1000;
-letter-spacing:2px;
+.status-screen{
+    display:none;
+    text-align:center;
 }
-
-.kulzzy-footer-text{
-margin-top:7px;
-color:#9fb3cd;
-font-size:11px;
-line-height:1.7;
+
+.status-icon{
+    width:92px;
+    height:92px;
+    margin:5px auto 22px;
+    border:1px solid rgba(216,180,90,.55);
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:39px;
+    background:rgba(216,180,90,.08);
+    box-shadow:0 0 30px rgba(216,180,90,.10);
 }
-
-/* =================================
-   MOBILE
-================================= */
 
-@media(max-width:600px){
-
-.kulzzy-header{
-padding:23px 12px 20px;
+.status-title{
+    color:var(--gold2);
+    font-size:23px;
+    font-weight:900;
+    line-height:1.3;
+    margin-bottom:12px;
 }
 
-.kulzzy-header-icon{
-width:57px;
-height:57px;
-font-size:29px;
+.status-text{
+    color:#c1ccda;
+    font-size:14px;
+    line-height:1.7;
+    margin-bottom:22px;
 }
 
-.kulzzy-header-world{
-letter-spacing:4px;
+.phone-display{
+    display:inline-block;
+    color:var(--gold2);
+    font-weight:bold;
+    letter-spacing:1px;
+    background:rgba(216,180,90,.08);
+    border:1px solid rgba(216,180,90,.22);
+    border-radius:9px;
+    padding:10px 15px;
+    margin-bottom:22px;
+    overflow-wrap:anywhere;
 }
 
-.kulzzy-main{
-padding:19px 10px 28px;
+.pulse{
+    width:12px;
+    height:12px;
+    display:inline-block;
+    background:var(--green);
+    border-radius:50%;
+    margin-right:8px;
+    box-shadow:0 0 0 0 rgba(39,217,154,.6);
+    animation:pulse 1.7s infinite;
 }
 
-.kulzzy-call-picture{
-height:105px;
-border-radius:10px;
+@keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(39,217,154,.6)}
+    70%{box-shadow:0 0 0 12px rgba(39,217,154,0)}
+    100%{box-shadow:0 0 0 0 rgba(39,217,154,0)}
 }
 
-.kulzzy-call-picture-overlay{
-font-size:9px;
-padding:18px 3px 6px;
+.live-button{
+    width:100%;
+    min-height:58px;
+    border:1px solid var(--gold2);
+    border-radius:13px;
+    background:linear-gradient(110deg,#a77a25,#f1d47d,#c49a43);
+    color:#101a27;
+    font-size:15px;
+    font-weight:900;
+    letter-spacing:1px;
+    cursor:pointer;
 }
 
-.kulzzy-call-card{
-padding:19px 13px;
-border-radius:16px;
+.live-button:disabled{
+    opacity:.6;
+    cursor:not-allowed;
 }
 
-.kulzzy-card-heading{
-font-size:19px;
+.mute-button{
+    width:100%;
+    min-height:52px;
+    margin-top:13px;
+    border:1px solid rgba(216,180,90,.45);
+    border-radius:12px;
+    background:#102943;
+    color:#fff;
+    font-size:14px;
+    font-weight:bold;
+    cursor:pointer;
 }
 
-.kulzzy-main-description{
-font-size:13px;
+.mute-button:disabled{
+    opacity:.5;
+    cursor:not-allowed;
 }
 
+.message{
+    display:none;
+    margin-top:17px;
+    padding:12px;
+    border-radius:10px;
+    font-size:13px;
+    line-height:1.5;
+    text-align:center;
 }
-
-@media(max-width:360px){
 
-.kulzzy-call-pictures{
-gap:5px;
+.message.error{
+    display:block;
+    color:#ffd2d2;
+    background:rgba(255,70,70,.10);
+    border:1px solid rgba(255,90,90,.3);
 }
 
-.kulzzy-call-picture{
-height:88px;
+.message.success{
+    display:block;
+    color:#c5ffe8;
+    background:rgba(39,217,154,.09);
+    border:1px solid rgba(39,217,154,.3);
 }
 
-.kulzzy-call-picture-overlay{
-display:none;
+.security-note{
+    text-align:center;
+    color:#8395aa;
+    font-size:11px;
+    line-height:1.6;
+    margin-top:23px;
 }
 
-.kulzzy-card-heading{
-font-size:17px;
+.hidden{
+    display:none!important;
 }
 
+@media(max-width:420px){
+    body{padding:13px 10px}
+    .call-card{padding:25px 17px;border-radius:20px}
+    .description{font-size:13px}
+    .call-button{min-height:57px}
 }
 </style>
 </head>
 
 <body>
 
-<div id="kulzzyLiveCommunity">
+<main class="page">
 
-<!-- =================================
-     OFFICIAL WORLD CALLS HEADER
-================================= -->
+<section class="call-card">
+<div class="card-content">
 
-<header class="kulzzy-header">
+    <!-- CALL REQUEST FORM -->
+    <div id="joinArea">
 
-<div class="kulzzy-header-icon">☎</div>
+        <div class="eyebrow">KULZZY RADIO NETWORK</div>
 
-<div class="kulzzy-header-brand">
-KULZZY RADIO
+        <h1>CELEBRATE YOURSELF LIVE ON-AIR BY CALLING US NOW</h1>
+
+        <div class="gold-line"></div>
+
+        <p class="description">
+            Your moment deserves to be heard. Enter your international phone number
+            and request to join us live on-air.
+        </p>
+
+        <label class="field-label" for="countryCode">
+            SELECT YOUR COUNTRY
+        </label>
+
+        <select id="countryCode" class="country-select">
+            <option value="+234">🇳🇬 Nigeria (+234)</option>
+            <option value="+1">🇺🇸 United States / Canada (+1)</option>
+            <option value="+44">🇬🇧 United Kingdom (+44)</option>
+            <option value="+233">🇬🇭 Ghana (+233)</option>
+            <option value="+27">🇿🇦 South Africa (+27)</option>
+            <option value="+254">🇰🇪 Kenya (+254)</option>
+            <option value="+256">🇺🇬 Uganda (+256)</option>
+            <option value="+255">🇹🇿 Tanzania (+255)</option>
+            <option value="+237">🇨🇲 Cameroon (+237)</option>
+            <option value="+225">🇨🇮 Côte d’Ivoire (+225)</option>
+            <option value="+221">🇸🇳 Senegal (+221)</option>
+            <option value="+212">🇲🇦 Morocco (+212)</option>
+            <option value="+20">🇪🇬 Egypt (+20)</option>
+            <option value="+971">🇦🇪 UAE (+971)</option>
+            <option value="+966">🇸🇦 Saudi Arabia (+966)</option>
+            <option value="+974">🇶🇦 Qatar (+974)</option>
+            <option value="+965">🇰🇼 Kuwait (+965)</option>
+            <option value="+973">🇧🇭 Bahrain (+973)</option>
+            <option value="+968">🇴🇲 Oman (+968)</option>
+            <option value="+91">🇮🇳 India (+91)</option>
+            <option value="+92">🇵🇰 Pakistan (+92)</option>
+            <option value="+880">🇧🇩 Bangladesh (+880)</option>
+            <option value="+94">🇱🇰 Sri Lanka (+94)</option>
+            <option value="+977">🇳🇵 Nepal (+977)</option>
+            <option value="+86">🇨🇳 China (+86)</option>
+            <option value="+852">🇭🇰 Hong Kong (+852)</option>
+            <option value="+81">🇯🇵 Japan (+81)</option>
+            <option value="+82">🇰🇷 South Korea (+82)</option>
+            <option value="+65">🇸🇬 Singapore (+65)</option>
+            <option value="+60">🇲🇾 Malaysia (+60)</option>
+            <option value="+62">🇮🇩 Indonesia (+62)</option>
+            <option value="+63">🇵🇭 Philippines (+63)</option>
+            <option value="+66">🇹🇭 Thailand (+66)</option>
+            <option value="+84">🇻🇳 Vietnam (+84)</option>
+            <option value="+61">🇦🇺 Australia (+61)</option>
+            <option value="+64">🇳🇿 New Zealand (+64)</option>
+            <option value="+33">🇫🇷 France (+33)</option>
+            <option value="+49">🇩🇪 Germany (+49)</option>
+            <option value="+39">🇮🇹 Italy (+39)</option>
+            <option value="+34">🇪🇸 Spain (+34)</option>
+            <option value="+351">🇵🇹 Portugal (+351)</option>
+            <option value="+31">🇳🇱 Netherlands (+31)</option>
+            <option value="+32">🇧🇪 Belgium (+32)</option>
+            <option value="+41">🇨🇭 Switzerland (+41)</option>
+            <option value="+43">🇦🇹 Austria (+43)</option>
+            <option value="+46">🇸🇪 Sweden (+46)</option>
+            <option value="+47">🇳🇴 Norway (+47)</option>
+            <option value="+45">🇩🇰 Denmark (+45)</option>
+            <option value="+358">🇫🇮 Finland (+358)</option>
+            <option value="+353">🇮🇪 Ireland (+353)</option>
+            <option value="+48">🇵🇱 Poland (+48)</option>
+            <option value="+30">🇬🇷 Greece (+30)</option>
+            <option value="+90">🇹🇷 Türkiye (+90)</option>
+            <option value="+7">🇷🇺 Russia (+7)</option>
+            <option value="+380">🇺🇦 Ukraine (+380)</option>
+            <option value="+40">🇷🇴 Romania (+40)</option>
+            <option value="+420">🇨🇿 Czechia (+420)</option>
+            <option value="+36">🇭🇺 Hungary (+36)</option>
+            <option value="+385">🇭🇷 Croatia (+385)</option>
+            <option value="+381">🇷🇸 Serbia (+381)</option>
+            <option value="+52">🇲🇽 Mexico (+52)</option>
+            <option value="+55">🇧🇷 Brazil (+55)</option>
+            <option value="+54">🇦🇷 Argentina (+54)</option>
+            <option value="+56">🇨🇱 Chile (+56)</option>
+            <option value="+57">🇨🇴 Colombia (+57)</option>
+            <option value="+51">🇵🇪 Peru (+51)</option>
+            <option value="+58">🇻🇪 Venezuela (+58)</option>
+            <option value="+593">🇪🇨 Ecuador (+593)</option>
+            <option value="+507">🇵🇦 Panama (+507)</option>
+            <option value="+506">🇨🇷 Costa Rica (+506)</option>
+            <option value="+502">🇬🇹 Guatemala (+502)</option>
+            <option value="+1">🇯🇲 Jamaica (+1)</option>
+            <option value="+1">🇧🇸 Bahamas (+1)</option>
+            <option value="+1">🇧🇧 Barbados (+1)</option>
+            <option value="+1">🇹🇹 Trinidad and Tobago (+1)</option>
+            <option value="+352">🇱🇺 Luxembourg (+352)</option>
+            <option value="+354">🇮🇸 Iceland (+354)</option>
+            <option value="+357">🇨🇾 Cyprus (+357)</option>
+            <option value="+372">🇪🇪 Estonia (+372)</option>
+            <option value="+371">🇱🇻 Latvia (+371)</option>
+            <option value="+370">🇱🇹 Lithuania (+370)</option>
+            <option value="+421">🇸🇰 Slovakia (+421)</option>
+            <option value="+386">🇸🇮 Slovenia (+386)</option>
+            <option value="+373">🇲🇩 Moldova (+373)</option>
+            <option value="+995">🇬🇪 Georgia (+995)</option>
+            <option value="+994">🇦🇿 Azerbaijan (+994)</option>
+            <option value="+374">🇦🇲 Armenia (+374)</option>
+            <option value="+998">🇺🇿 Uzbekistan (+998)</option>
+            <option value="+960">🇲🇻 Maldives (+960)</option>
+            <option value="+855">🇰🇭 Cambodia (+855)</option>
+            <option value="+856">🇱🇦 Laos (+856)</option>
+            <option value="+95">🇲🇲 Myanmar (+95)</option>
+            <option value="+673">🇧🇳 Brunei (+673)</option>
+            <option value="+977">🇳🇵 Nepal (+977)</option>
+            <option value="+251">🇪🇹 Ethiopia (+251)</option>
+            <option value="+256">🇺🇬 Uganda (+256)</option>
+            <option value="+250">🇷🇼 Rwanda (+250)</option>
+            <option value="+260">🇿🇲 Zambia (+260)</option>
+            <option value="+263">🇿🇼 Zimbabwe (+263)</option>
+            <option value="+267">🇧🇼 Botswana (+267)</option>
+            <option value="+264">🇳🇦 Namibia (+264)</option>
+            <option value="+258">🇲🇿 Mozambique (+258)</option>
+            <option value="+244">🇦🇴 Angola (+244)</option>
+            <option value="+243">🇨🇩 DR Congo (+243)</option>
+            <option value="+242">🇨🇬 Republic of Congo (+242)</option>
+            <option value="+228">🇹🇬 Togo (+228)</option>
+            <option value="+229">🇧🇯 Benin (+229)</option>
+            <option value="+226">🇧🇫 Burkina Faso (+226)</option>
+            <option value="+224">🇬🇳 Guinea (+224)</option>
+            <option value="+220">🇬🇲 Gambia (+220)</option>
+            <option value="+232">🇸🇱 Sierra Leone (+232)</option>
+            <option value="+231">🇱🇷 Liberia (+231)</option>
+            <option value="+227">🇳🇪 Niger (+227)</option>
+            <option value="+235">🇹🇩 Chad (+235)</option>
+            <option value="+236">🇨🇫 Central African Republic (+236)</option>
+            <option value="+241">🇬🇦 Gabon (+241)</option>
+            <option value="+240">🇬🇶 Equatorial Guinea (+240)</option>
+            <option value="+239">🇸🇹 São Tomé and Príncipe (+239)</option>
+            <option value="+238">🇨🇻 Cabo Verde (+238)</option>
+            <option value="+252">🇸🇴 Somalia (+252)</option>
+            <option value="+253">🇩🇯 Djibouti (+253)</option>
+            <option value="+257">🇧🇮 Burundi (+257)</option>
+            <option value="+266">🇱🇸 Lesotho (+266)</option>
+            <option value="+268">🇸🇿 Eswatini (+268)</option>
+            <option value="+269">🇰🇲 Comoros (+269)</option>
+            <option value="+230">🇲🇺 Mauritius (+230)</option>
+            <option value="+261">🇲🇬 Madagascar (+261)</option>
+            <option value="+248">🇸🇨 Seychelles (+248)</option>
+            <option value="+218">🇱🇾 Libya (+218)</option>
+            <option value="+216">🇹🇳 Tunisia (+216)</option>
+            <option value="+213">🇩🇿 Algeria (+213)</option>
+            <option value="+249">🇸🇩 Sudan (+249)</option>
+            <option value="+211">🇸🇸 South Sudan (+211)</option>
+            <option value="+967">🇾🇪 Yemen (+967)</option>
+            <option value="+962">🇯🇴 Jordan (+962)</option>
+            <option value="+961">🇱🇧 Lebanon (+961)</option>
+            <option value="+963">🇸🇾 Syria (+963)</option>
+            <option value="+964">🇮🇶 Iraq (+964)</option>
+            <option value="+98">🇮🇷 Iran (+98)</option>
+            <option value="+972">🇮🇱 Israel (+972)</option>
+            <option value="+93">🇦🇫 Afghanistan (+93)</option>
+            <option value="+975">🇧🇹 Bhutan (+975)</option>
+            <option value="+679">🇫🇯 Fiji (+679)</option>
+            <option value="+675">🇵🇬 Papua New Guinea (+675)</option>
+            <option value="+685">🇼🇸 Samoa (+685)</option>
+            <option value="+676">🇹🇴 Tonga (+676)</option>
+            <option value="+678">🇻🇺 Vanuatu (+678)</option>
+            <option value="+677">🇸🇧 Solomon Islands (+677)</option>
+            <option value="+686">🇰🇮 Kiribati (+686)</option>
+            <option value="+691">🇫🇲 Micronesia (+691)</option>
+            <option value="+692">🇲🇭 Marshall Islands (+692)</option>
+            <option value="+680">🇵🇼 Palau (+680)</option>
+        </select>
+
+        <label class="field-label" for="phoneNumber">
+            YOUR PHONE NUMBER
+        </label>
+
+        <input
+            id="phoneNumber"
+            class="phone-input"
+            type="tel"
+            inputmode="tel"
+            autocomplete="tel-national"
+            placeholder="Enter your phone number"
+            maxlength="25"
+        >
+
+        <p class="phone-help">
+            Select your country code and enter your number. You can also paste
+            a complete international number beginning with +.
+        </p>
+
+        <button id="callNowButton" class="call-button" type="button">
+            CALL NOW
+        </button>
+
+        <div id="formMessage" class="message"></div>
+
+        <p class="security-note">
+            Your call request will be sent to the Kulzzy Radio live studio.
+            You will be notified when the studio is ready for you.
+        </p>
+
+    </div>
+
+
+    <!-- WAITING SCREEN -->
+    <div id="waitingScreen" class="status-screen">
+
+        <div class="status-icon">☎️</div>
+
+        <h2 class="status-title">YOUR CALL REQUEST HAS BEEN RECEIVED</h2>
+
+        <p class="status-text">
+            Please stay connected. The Kulzzy Radio studio has received your
+            request. Our team will invite you to speak live on-air.
+        </p>
+
+        <div class="phone-display" id="waitingPhone"></div>
+
+        <p class="status-text">
+            <span class="pulse"></span>
+            Waiting for studio approval...
+        </p>
+
+    </div>
+
+
+    <!-- APPROVED / LIVE SCREEN -->
+    <div id="liveScreen" class="status-screen">
+
+        <div class="status-icon">🎙️</div>
+
+        <h2 class="status-title" id="liveTitle">YOU ARE INVITED LIVE ON-AIR!</h2>
+
+        <p class="status-text" id="liveDescription">
+            The studio has approved your request. When you are ready,
+            press the button below to activate your microphone.
+        </p>
+
+        <div class="phone-display" id="livePhone"></div>
+
+        <button id="playLiveButton" class="live-button" type="button">
+            PLAY LIVE AUDIO
+        </button>
+
+        <button id="muteButton" class="mute-button hidden" type="button">
+            MUTE MICROPHONE
+        </button>
+
+        <div id="liveMessage" class="message"></div>
+
+    </div>
+
+
+    <!-- DISCONNECTED SCREEN -->
+    <div id="disconnectedScreen" class="status-screen">
+
+        <div class="status-icon">📴</div>
+
+        <h2 class="status-title">CALL SESSION ENDED</h2>
+
+        <p class="status-text">
+            Your live call session has ended. Thank you for celebrating
+            with Kulzzy Radio.
+        </p>
+
+    </div>
+
 </div>
-
-<div class="kulzzy-header-world">
-WORLD CALLS
-</div>
-
-<div class="kulzzy-global-badge">
-🌍 GLOBAL CELEBRATIONS
-</div>
-
-<div class="kulzzy-slogan">
-CELEBRATING LIVES EVERYDAY
-</div>
-
-</header>
-
-<main class="kulzzy-main">
-
-<h1 class="kulzzy-main-title">
-KULZZY WORLD CALLS
-</h1>
-
-<p class="kulzzy-main-description">
-A world of celebration stories, one conversation at a time.
-Connect with Kulzzy Radio and share your celebration with the world.
-</p>
-
-<!-- CALLING PICTURES -->
-
-<div class="kulzzy-call-pictures">
-
-<div class="kulzzy-call-picture">
-<img
-src="https://commons.wikimedia.org/wiki/Special:Redirect/file/The_phone_call.jpg"
-alt="Phone conversation"
-loading="lazy">
-<div class="kulzzy-call-picture-overlay">
-📱 STAY CONNECTED
-</div>
-</div>
-
-<div class="kulzzy-call-picture">
-<img
-src="https://www.cph.cam.ac.uk/sites/default/files/adobestock_479668969.jpeg"
-alt="Woman receiving a call"
-loading="lazy">
-<div class="kulzzy-call-picture-overlay">
-📞 SHARE YOUR STORY
-</div>
-</div>
-
-<div class="kulzzy-call-picture">
-<img
-src="https://commons.wikimedia.org/wiki/Special:Redirect/file/Participant_on_Mobile_Phone_WikiDemocracy_Event_May_2017_30.jpg"
-alt="Person using a mobile phone"
-loading="lazy">
-<div class="kulzzy-call-picture-overlay">
-🎙️ JOIN THE WORLD
-</div>
-</div>
-
-</div>
-
-<!-- =================================
-     CALLING CARD
-================================= -->
-
-<section class="kulzzy-call-card">
-
-<div class="kulzzy-card-top">
-
-<div class="kulzzy-card-icon">🌍</div>
-
-<div class="kulzzy-card-heading">
-CONNECT WITH THE WORLD
-</div>
-
-<div class="kulzzy-card-subheading">
-Enter your international phone number below
-and request to join Kulzzy Radio live on-air.
-</div>
-
-</div>
-
-<div id="joinArea">
-
-<label class="kulzzy-label" for="phoneNumber">
-🌐 SELECT YOUR COUNTRY AND ENTER YOUR PHONE NUMBER
-</label>
-
-<div class="kulzzy-phone-wrap">
-
-<input
-type="tel"
-id="phoneNumber"
-class="kulzzy-phone"
-placeholder="Enter your phone number"
-autocomplete="tel"
-inputmode="tel">
-
-</div>
-
-<div class="kulzzy-phone-hint">
-Select your country code and enter your number.
-Your international number will be used to identify your caller registration.
-</div>
-
-<button
-type="button"
-class="kulzzy-join-button"
-id="joinButton">
-🎙️ REQUEST TO JOIN LIVE ON-AIR
-</button>
-
-<div class="kulzzy-error" id="errorMessage"></div>
-
-<div class="kulzzy-security-note">
-🔒 Your connection is handled through the Kulzzy live system.
-</div>
-
-</div>
-
-<!-- CALL STATUS -->
-
-<div class="kulzzy-status-box kulzzy-hidden" id="statusBox">
-
-<div class="kulzzy-status-icon" id="statusIcon">
-⏳
-</div>
-
-<div class="kulzzy-status-title" id="statusTitle">
-You're in the queue
-</div>
-
-<div class="kulzzy-status-text" id="statusText">
-Please wait for the host to allow you to speak.
-</div>
-
-<div class="kulzzy-mic-controls kulzzy-hidden" id="micControls">
-
-<button
-type="button"
-class="kulzzy-mic-button"
-id="micButton">
-🎙️ START TALKING
-</button>
-
-<div class="kulzzy-mic-status" id="micStatus">
-Tap the button to start talking on-air.
-</div>
-
-</div>
-
-</div>
-
 </section>
 
 </main>
 
-<footer class="kulzzy-footer">
-
-<div class="kulzzy-footer-brand">
-KULZZY RADIO WORLD CALLS
-</div>
-
-<div class="kulzzy-footer-text">
-Celebrating Lives Everyday.<br>
-A world of celebration stories, one conversation at a time.
-</div>
-
-</footer>
-
-</div>
-
-<!-- INTERNATIONAL PHONE LIBRARY -->
-<script src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/intlTelInput.min.js"></script>
 
 <script type="module">
-
-/*
-=========================================================
-KULZZY RADIO NETWORK
-WORLD CALLS
-
-PREMIUM GLOBAL INTERFACE
-
-EXISTING FIREBASE + WEBRTC INFRASTRUCTURE RETAINED
-
-DO NOT CHANGE:
-firebase.js
-webrtc.js
-=========================================================
-*/
 
 import { auth, db } from "./js/firebase.js";
 
 import {
-signInAnonymously,
-onAuthStateChanged
+    signInAnonymously,
+    onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
 
 import {
-ref,
-update,
-onValue,
-onDisconnect
+    ref,
+    update,
+    onValue,
+    onDisconnect
 } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-database.js";
 
 import {
-connectCaller,
-muteLocalMicrophone,
-closeWebRTC
+    connectCaller,
+    muteLocalMicrophone,
+    closeWebRTC
 } from "./js/webrtc.js";
 
 
-/* =================================
-   HTML ELEMENTS
-================================= */
-
-const phoneInput = document.getElementById("phoneNumber");
-
-const joinButton = document.getElementById("joinButton");
+/* =========================================
+   ELEMENTS
+========================================= */
 
 const joinArea = document.getElementById("joinArea");
+const waitingScreen = document.getElementById("waitingScreen");
+const liveScreen = document.getElementById("liveScreen");
+const disconnectedScreen = document.getElementById("disconnectedScreen");
 
-const statusBox = document.getElementById("statusBox");
+const countryCode = document.getElementById("countryCode");
+const phoneNumber = document.getElementById("phoneNumber");
 
-const statusIcon = document.getElementById("statusIcon");
+const callNowButton = document.getElementById("callNowButton");
+const playLiveButton = document.getElementById("playLiveButton");
+const muteButton = document.getElementById("muteButton");
 
-const statusTitle = document.getElementById("statusTitle");
+const formMessage = document.getElementById("formMessage");
+const liveMessage = document.getElementById("liveMessage");
 
-const statusText = document.getElementById("statusText");
+const waitingPhone = document.getElementById("waitingPhone");
+const livePhone = document.getElementById("livePhone");
 
-const errorMessage = document.getElementById("errorMessage");
-
-const micControls = document.getElementById("micControls");
-
-const micButton = document.getElementById("micButton");
-
-const micStatus = document.getElementById("micStatus");
-
-
-/* =================================
-   INTERNATIONAL PHONE SYSTEM
-================================= */
-
-let internationalPhone = null;
-
-if(typeof window.intlTelInput === "function"){
-
-internationalPhone = window.intlTelInput(phoneInput,{
-
-initialCountry:"ng",
-
-separateDialCode:true,
-
-nationalMode:true,
-
-formatOnDisplay:true,
-
-autoPlaceholder:"polite",
-
-preferredCountries:[
-"ng",
-"us",
-"gb",
-"ca",
-"gh",
-"za",
-"ke",
-"de",
-"fr",
-"ae",
-"in",
-"au"
-],
-
-});
-
-}else{
-
-console.error("International phone library failed to load.");
-
-}
+const liveTitle = document.getElementById("liveTitle");
+const liveDescription = document.getElementById("liveDescription");
 
 
-/* =================================
-   FIREBASE VARIABLES
-================================= */
-
-let currentUser = null;
+/* =========================================
+   CALLER STATE
+========================================= */
 
 let callerUid = null;
-
 let callerRef = null;
+let callerListener = null;
 
-let callerUnsubscribe = null;
+let currentPhone = "";
+let callerAuthorized = false;
+let microphoneActive = false;
+let submitting = false;
+let connecting = false;
+let authReady = false;
+let pageLeaving = false;
 
-let callerListenerStarted = false;
 
-let currentPhone = null;
+/* =========================================
+   MESSAGE DISPLAY
+========================================= */
 
-let microphoneMuted = true;
+function showMessage(element, message, type="error"){
+    element.textContent = message;
+    element.className = "message " + type;
+}
 
-let webRTCConnected = false;
+function hideMessage(element){
+    element.textContent = "";
+    element.className = "message";
+}
 
-let firebaseReady = false;
 
-let resolveFirebaseReady;
+/* =========================================
+   SCREEN CONTROL
+========================================= */
 
-const firebaseReadyPromise = new Promise((resolve)=>{
+function showScreen(screen){
 
-resolveFirebaseReady = resolve;
+    joinArea.classList.add("hidden");
+    waitingScreen.style.display = "none";
+    liveScreen.style.display = "none";
+    disconnectedScreen.style.display = "none";
+
+    screen.style.display = "block";
+}
+
+
+/* =========================================
+   INTERNATIONAL PHONE NORMALIZATION
+========================================= */
+
+function normalizePhone(){
+
+    let raw = String(phoneNumber.value || "").trim();
+
+    if(!raw){
+        throw new Error("Please enter your phone number.");
+    }
+
+    let digits = raw.replace(/\D/g,"");
+    let internationalNumber;
+
+    /*
+       If the caller pasted a complete international number,
+       preserve that country code rather than adding the selected
+       country code again.
+    */
+
+    if(raw.startsWith("+")){
+
+        internationalNumber = "+" + digits;
+
+    }else{
+
+        /*
+           If the caller pasted a number beginning with 00,
+           convert the international prefix to +.
+        */
+
+        if(digits.startsWith("00")){
+            internationalNumber = "+" + digits.substring(2);
+        }else{
+
+            /*
+               Remove the domestic leading zero before adding
+               the selected international dialling code.
+            */
+
+            digits = digits.replace(/^0+/,"");
+
+            const dialCode = countryCode.value;
+
+            internationalNumber = dialCode + digits;
+        }
+    }
+
+    const finalDigits = internationalNumber.replace(/\D/g,"");
+
+    if(finalDigits.length < 7 || finalDigits.length > 15){
+        throw new Error("Please enter a valid international phone number.");
+    }
+
+    return "+" + finalDigits;
+}
+
+
+/* =========================================
+   CALLER ID
+========================================= */
+
+function makeCallerId(phone){
+
+    return "caller_" + phone.replace(/\D/g,"");
+
+}
+
+
+/* =========================================
+   FIREBASE AUTHENTICATION
+========================================= */
+
+onAuthStateChanged(auth, async (user)=>{
+
+    if(user){
+        authReady = true;
+        callNowButton.disabled = false;
+        return;
+    }
+
+    try{
+
+        callNowButton.disabled = true;
+
+        await signInAnonymously(auth);
+
+    }catch(error){
+
+        console.error("Anonymous authentication error:",error);
+
+        showMessage(
+            formMessage,
+            "We could not connect securely. Please refresh and try again."
+        );
+
+        callNowButton.disabled = true;
+
+    }
 
 });
 
 
-/* =================================
-   HELPERS
-================================= */
-
-function showError(message){
-
-if(errorMessage){
-
-errorMessage.textContent = message;
-
-}
-
-}
-
-function clearError(){
-
-if(errorMessage){
-
-errorMessage.textContent = "";
-
-}
-
-}
-
-
-function normalizePhone(phone){
-
-let value = String(phone || "").trim();
-
-value = value.replace(/[^\d+]/g,"");
-
-if(value.startsWith("00")){
-
-value = "+" + value.substring(2);
-
-}
-
-if(!value.startsWith("+")){
-
-value = "+" + value;
-
-}
-
-return value;
-
-}
-
-
-function getInternationalPhone(){
-
-if(!internationalPhone){
-
-return normalizePhone(phoneInput.value);
-
-}
-
-return normalizePhone(internationalPhone.getNumber());
-
-}
-
-
-function createCallerId(phone){
-
-const normalized = normalizePhone(phone);
-
-const digits = normalized.replace(/\D/g,"");
-
-return "caller_" + digits;
-
-}
-
-
-/* =================================
-   STATUS
-================================= */
-
-function showStatus(icon,title,text){
-
-statusIcon.textContent = icon;
-
-statusTitle.textContent = title;
-
-statusText.textContent = text;
-
-statusBox.classList.remove("kulzzy-hidden");
-
-}
-
-
-function showMicControls(){
-
-micControls.classList.remove("kulzzy-hidden");
-
-microphoneMuted = true;
-
-updateMicButton();
-
-}
-
-
-function hideMicControls(){
-
-micControls.classList.add("kulzzy-hidden");
-
-}
-
-
-function updateMicButton(){
-
-if(!micButton){
-
-return;
-
-}
-
-if(microphoneMuted){
-
-micButton.classList.remove("muted");
-
-micButton.textContent = "🎙️ START TALKING";
-
-micStatus.textContent = "Tap the button to start talking on-air.";
-
-}else{
-
-micButton.classList.add("muted");
-
-micButton.textContent = "🔇 MUTE MICROPHONE";
-
-micStatus.textContent = "Your microphone is ON. You are talking on-air.";
-
-}
-
-}
-
-
-/* =================================
-   FIREBASE CALLER STATUS
-================================= */
-
-function updateCallerStatus(caller){
-
-if(!caller){
-
-return;
-
-}
-
-if(
-caller.status === "disconnected" ||
-caller.online === false
-){
-
-showStatus(
-"❌",
-"Disconnected",
-"The host has disconnected you. You can join again when invited."
-);
-
-hideMicControls();
-
-return;
-
-}
-
-if(caller.allowedToSpeak === true){
-
-showStatus(
-"🎙️",
-"YOU ARE LIVE!",
-"The host has allowed you to speak. Tap the microphone button below to start talking on-air."
-);
-
-showMicControls();
-
-return;
-
-}
-
-showStatus(
-"⏳",
-"YOU ARE IN THE QUEUE",
-"Your request has been received. Please wait for the host to allow you to speak."
-);
-
-hideMicControls();
-
-}
-
-
-/* =================================
-   LISTENER
-================================= */
-
-function stopCallerListener(){
-
-if(callerUnsubscribe){
-
-try{
-
-callerUnsubscribe();
-
-}catch(error){
-
-console.error("Listener stop error:",error);
-
-}
-
-}
-
-callerUnsubscribe = null;
-
-callerListenerStarted = false;
-
-}
-
-
-function startCallerListener(){
-
-if(callerListenerStarted || !callerRef){
-
-return;
-
-}
-
-callerListenerStarted = true;
-
-callerUnsubscribe = onValue(
-callerRef,
-(snapshot)=>{
-
-const caller = snapshot.val();
-
-if(caller){
-
-updateCallerStatus(caller);
-
-}
-
-},
-(error)=>{
-
-console.error("Firebase caller listener error:",error);
-
-callerListenerStarted = false;
-
-}
-);
-
-}
-
-
-/* =================================
-   OFFLINE STATUS
-================================= */
-
-async function markCurrentCallerOffline(){
-
-if(!callerRef){
-
-return;
-
-}
-
-try{
-
-await update(callerRef,{
-
-online:false,
-
-status:"offline",
-
-muted:true,
-
-allowedToSpeak:false,
-
-lastSeen:Date.now()
-
-});
-
-}catch(error){
-
-console.error("Offline update error:",error);
-
-}
-
-}
-
-
-/* =================================
-   REGISTER CALLER
-================================= */
+/* =========================================
+   CALL REQUEST REGISTRATION
+========================================= */
 
 async function registerCaller(){
 
-clearError();
+    if(submitting) return;
 
-if(!currentUser){
+    submitting = true;
+    callNowButton.disabled = true;
+    hideMessage(formMessage);
 
-showError("Connecting to the global live system...");
+    try{
 
-try{
+        if(!authReady || !auth.currentUser){
+            throw new Error("Please wait while we connect you.");
+        }
 
-await Promise.race([
+        const phone = normalizePhone();
 
-firebaseReadyPromise,
+        currentPhone = phone;
+        callerUid = makeCallerId(phone);
 
-new Promise((_,reject)=>{
+        callerRef = ref(db,"callers/" + callerUid);
 
-setTimeout(()=>{
+        const now = Date.now();
 
-reject(new Error("Firebase authentication timeout"));
+        /*
+           IMPORTANT:
+           This keeps the existing database structure expected
+           by the current admin.js and WebRTC files.
+        */
 
-},10000);
+        await update(callerRef,{
 
-})
+            phone:phone,
 
-]);
+            status:"waiting",
 
-}catch(error){
+            muted:true,
 
-console.error("Firebase ready error:",error);
+            allowedToSpeak:false,
 
-showError(
-"Unable to connect to the live system. Please refresh the page and try again."
-);
+            online:true,
 
-return;
+            lastSeen:now,
 
-}
+            joinedAt:now
 
-}
+        });
 
-if(!currentUser){
+        /*
+           Preserve the existing disconnect behavior.
+        */
 
-showError(
-"Unable to connect to the live system. Please try again."
-);
+        await onDisconnect(callerRef).update({
 
-return;
+            online:false,
 
-}
+            status:"offline",
 
+            muted:true,
 
-/* INTERNATIONAL NUMBER */
+            allowedToSpeak:false,
 
-const phone = getInternationalPhone();
+            lastSeen:Date.now()
 
-if(!phone || phone === "+"){
+        });
 
-showError("Please enter your international phone number.");
+        waitingPhone.textContent = phone;
+        livePhone.textContent = phone;
 
-return;
+        showScreen(waitingScreen);
 
-}
+        startCallerListener();
 
-const digits = phone.replace(/\D/g,"");
+    }catch(error){
 
-if(digits.length < 8 || digits.length > 15){
+        console.error("Caller registration error:",error);
 
-showError("Please enter a valid international phone number.");
+        showMessage(
+            formMessage,
+            error.message || "Unable to send your call request. Please try again."
+        );
 
-return;
+        callNowButton.disabled = false;
 
-}
+    }finally{
 
-if(!phone.startsWith("+")){
+        submitting = false;
 
-showError("Please select your country and include its country code.");
-
-return;
-
-}
-
-
-/* CALLER ID */
-
-const newCallerUid = createCallerId(phone);
-
-
-if(callerRef && callerUid && callerUid !== newCallerUid){
-
-await markCurrentCallerOffline();
-
-stopCallerListener();
+    }
 
 }
 
-callerUid = newCallerUid;
-
-currentPhone = phone;
-
-callerRef = ref(db,"callers/" + callerUid);
+callNowButton.addEventListener("click",registerCaller);
 
 
-joinButton.disabled = true;
+/* =========================================
+   LISTEN FOR ADMIN APPROVAL
+========================================= */
 
-joinButton.textContent = "CONNECTING TO KULZZY...";
+function startCallerListener(){
+
+    if(!callerRef) return;
+
+    if(callerListener){
+        callerListener();
+        callerListener = null;
+    }
+
+    callerListener = onValue(callerRef,async(snapshot)=>{
+
+        if(!snapshot.exists()) return;
+
+        const data = snapshot.val() || {};
+
+        /*
+           Admin disconnected this caller.
+        */
+
+        if(
+            data.status === "disconnected" ||
+            data.online === false
+        ){
+
+            callerAuthorized = false;
+
+            if(microphoneActive){
+                try{
+                    await muteLocalMicrophone(true);
+                    await closeWebRTC(callerUid);
+                }catch(error){
+                    console.warn(error);
+                }
+            }
+
+            microphoneActive = false;
+
+            showScreen(disconnectedScreen);
+
+            return;
+        }
 
 
-try{
+        /*
+           Admin has approved the caller.
+           The microphone is NOT activated automatically.
+        */
 
-const now = Date.now();
+        if(data.allowedToSpeak === true){
+
+            callerAuthorized = true;
+
+            showScreen(liveScreen);
+
+            if(!microphoneActive){
+
+                liveTitle.textContent = "YOU ARE INVITED LIVE ON-AIR!";
+
+                liveDescription.textContent =
+                    "The studio has approved your request. Press PLAY LIVE AUDIO when you are ready to activate your microphone.";
+
+                playLiveButton.classList.remove("hidden");
+                playLiveButton.disabled = false;
+
+            }
+
+        }else{
+
+            callerAuthorized = false;
+
+            if(microphoneActive){
+
+                try{
+                    await muteLocalMicrophone(true);
+                }catch(error){
+                    console.warn(error);
+                }
+
+                microphoneActive = false;
+
+                muteButton.classList.add("hidden");
+                playLiveButton.classList.remove("hidden");
+
+                liveTitle.textContent = "MICROPHONE ON HOLD";
+
+                liveDescription.textContent =
+                    "The studio has temporarily placed your microphone on hold.";
+
+            }else{
+
+                showScreen(waitingScreen);
+
+            }
+
+        }
 
 
-/* EXISTING FIREBASE DATABASE STRUCTURE */
+        /*
+           If the admin mutes the caller, mute the caller's
+           local microphone as well.
+        */
 
-await update(callerRef,{
+        if(data.muted === true && microphoneActive){
 
-phone:phone,
+            try{
 
-status:"waiting",
+                await muteLocalMicrophone(true);
 
-muted:true,
+                microphoneActive = false;
 
-allowedToSpeak:false,
+                muteButton.textContent = "UNMUTE MICROPHONE";
 
-online:true,
+                showMessage(
+                    liveMessage,
+                    "The studio has muted your microphone.",
+                    "error"
+                );
 
-lastSeen:now,
+            }catch(error){
 
-joinedAt:now
+                console.error("Microphone mute error:",error);
+
+            }
+
+        }
+
+    });
+
+}
+
+
+/* =========================================
+   START LIVE AUDIO
+========================================= */
+
+playLiveButton.addEventListener("click",async()=>{
+
+    if(connecting || microphoneActive) return;
+
+    if(!callerUid || !callerAuthorized){
+        showMessage(
+            liveMessage,
+            "Please wait for the studio to approve your call."
+        );
+        return;
+    }
+
+    connecting = true;
+    playLiveButton.disabled = true;
+
+    hideMessage(liveMessage);
+
+    playLiveButton.textContent = "CONNECTING TO STUDIO...";
+
+    try{
+
+        /*
+           Existing WebRTC engine is retained.
+           This is only activated after caller approval
+           and the caller's own button press.
+        */
+
+        await connectCaller(callerUid);
+
+        /*
+           Recheck the authorization state before enabling
+           the caller's speaking status.
+        */
+
+        if(!callerAuthorized){
+            throw new Error("The studio approval is no longer active.");
+        }
+
+        await update(callerRef,{
+
+            muted:false,
+
+            allowedToSpeak:true,
+
+            status:"speaking",
+
+            online:true,
+
+            lastSeen:Date.now()
+
+        });
+
+        microphoneActive = true;
+
+        liveTitle.textContent = "YOU ARE LIVE ON-AIR!";
+
+        liveDescription.textContent =
+            "Your microphone is connected. You are now live with Kulzzy Radio.";
+
+        playLiveButton.classList.add("hidden");
+
+        muteButton.classList.remove("hidden");
+        muteButton.textContent = "MUTE MICROPHONE";
+
+        showMessage(
+            liveMessage,
+            "Your live audio connection has been started.",
+            "success"
+        );
+
+    }catch(error){
+
+        console.error("Live audio connection error:",error);
+
+        try{
+            await closeWebRTC(callerUid);
+        }catch(closeError){
+            console.warn(closeError);
+        }
+
+        microphoneActive = false;
+
+        playLiveButton.classList.remove("hidden");
+        playLiveButton.disabled = false;
+        playLiveButton.textContent = "PLAY LIVE AUDIO";
+
+        showMessage(
+            liveMessage,
+            error.message || "Unable to connect your microphone. Please check your microphone permission and try again."
+        );
+
+    }finally{
+
+        connecting = false;
+
+        if(!microphoneActive){
+            playLiveButton.disabled = false;
+        }
+
+    }
 
 });
 
 
-/* DISCONNECT HANDLING */
+/* =========================================
+   MUTE / UNMUTE MICROPHONE
+========================================= */
 
-const disconnect = onDisconnect(callerRef);
+muteButton.addEventListener("click",async()=>{
 
-await disconnect.update({
+    if(!microphoneActive || !callerUid || !callerRef) return;
 
-online:false,
+    const currentlyMuted =
+        muteButton.textContent.includes("UNMUTE");
 
-status:"offline",
+    try{
 
-muted:true,
+        const nextMuted = !currentlyMuted;
 
-allowedToSpeak:false,
+        await muteLocalMicrophone(nextMuted);
 
-lastSeen:Date.now()
+        await update(callerRef,{
+
+            muted:nextMuted,
+
+            allowedToSpeak:true,
+
+            status:nextMuted ? "muted" : "speaking",
+
+            online:true,
+
+            lastSeen:Date.now()
+
+        });
+
+        muteButton.textContent = nextMuted
+            ? "UNMUTE MICROPHONE"
+            : "MUTE MICROPHONE";
+
+        liveTitle.textContent = nextMuted
+            ? "YOUR MICROPHONE IS MUTED"
+            : "YOU ARE LIVE ON-AIR!";
+
+        liveDescription.textContent = nextMuted
+            ? "Your microphone is muted. Press UNMUTE MICROPHONE when you are ready to speak."
+            : "Your microphone is active. You are live with Kulzzy Radio.";
+
+        showMessage(
+            liveMessage,
+            nextMuted
+                ? "Your microphone has been muted."
+                : "Your microphone is now active.",
+            "success"
+        );
+
+    }catch(error){
+
+        console.error("Microphone control error:",error);
+
+        showMessage(
+            liveMessage,
+            "We could not change your microphone setting. Please try again."
+        );
+
+    }
 
 });
 
 
-/* SAVE CALLER INFORMATION */
+/* =========================================
+   LEAVING THE PAGE
+========================================= */
 
-try{
+window.addEventListener("beforeunload",()=>{
 
-localStorage.setItem("kulzzy_live_phone",phone);
+    pageLeaving = true;
 
-localStorage.setItem("kulzzy_live_caller_uid",callerUid);
+    if(callerListener){
+        callerListener();
+        callerListener = null;
+    }
 
-}catch(storageError){
+    if(callerUid){
 
-console.log("Local storage unavailable:",storageError);
+        /*
+           Firebase onDisconnect handles the offline update.
+           Close the local WebRTC session without deleting
+           the caller's database record.
+        */
 
-}
+        try{
+            closeWebRTC(callerUid);
+        }catch(error){
+            console.warn(error);
+        }
 
-
-/* UPDATE INTERFACE */
-
-joinArea.classList.add("kulzzy-hidden");
-
-showStatus(
-"⏳",
-"YOU'RE IN THE QUEUE",
-"Your request has been received successfully. Please wait for the Kulzzy Radio host to allow you to speak."
-);
-
-hideMicControls();
-
-startCallerListener();
-
-
-console.log("====================================");
-
-console.log("KULZZY WORLD CALLS");
-
-console.log("CALLER REGISTERED");
-
-console.log("International Phone:",phone);
-
-console.log("Caller ID:",callerUid);
-
-console.log("Firebase path:","callers/" + callerUid);
-
-console.log("====================================");
-
-
-}catch(error){
-
-console.error("CALLER REGISTRATION ERROR:",error);
-
-joinButton.disabled = false;
-
-joinButton.textContent = "🎙️ REQUEST TO JOIN LIVE ON-AIR";
-
-
-let message = "Unable to connect to the live system. Please try again.";
-
-
-if(
-error &&
-(
-error.code === "PERMISSION_DENIED" ||
-String(error.message || "").toLowerCase().includes("permission")
-)
-){
-
-message = "Firebase permission denied. Please check your Firebase Realtime Database rules.";
-
-}
-
-showError(message);
-
-}
-
-}
-
-
-/* =================================
-   MICROPHONE / WEBRTC
-================================= */
-
-async function toggleMicrophone(){
-
-clearError();
-
-if(!callerUid){
-
-showError("Please join the live community first.");
-
-return;
-
-}
-
-try{
-
-if(!webRTCConnected){
-
-micButton.disabled = true;
-
-micButton.textContent = "🎙️ CONNECTING...";
-
-micStatus.textContent = "Connecting your microphone to the host...";
-
-
-await connectCaller(callerUid);
-
-webRTCConnected = true;
-
-microphoneMuted = false;
-
-updateMicButton();
-
-
-await update(callerRef,{
-
-muted:false,
-
-allowedToSpeak:true,
-
-status:"speaking",
-
-online:true
+    }
 
 });
-
-
-console.log("Caller WebRTC connected.");
-
-return;
-
-}
-
-
-/* MUTE / UNMUTE */
-
-microphoneMuted = !microphoneMuted;
-
-muteLocalMicrophone(microphoneMuted);
-
-
-await update(callerRef,{
-
-muted:microphoneMuted,
-
-allowedToSpeak:!microphoneMuted,
-
-status:microphoneMuted ? "muted" : "speaking"
-
-});
-
-updateMicButton();
-
-
-}catch(error){
-
-console.error("MICROPHONE / WEBRTC ERROR:",error);
-
-webRTCConnected = false;
-
-microphoneMuted = true;
-
-micButton.disabled = false;
-
-updateMicButton();
-
-
-if(error && error.name === "NotAllowedError"){
-
-showError(
-"Microphone permission was denied. Please allow microphone access and try again."
-);
-
-}else if(error && error.name === "NotFoundError"){
-
-showError("No microphone was found on this device.");
-
-}else{
-
-showError("Unable to connect your microphone. Please try again.");
-
-}
-
-micStatus.textContent = "Microphone connection failed. Please try again.";
-
-}finally{
-
-micButton.disabled = false;
-
-}
-
-}
-
-
-/* =================================
-   BUTTON EVENTS
-================================= */
-
-joinButton.addEventListener("click",function(){
-
-registerCaller();
-
-});
-
-
-phoneInput.addEventListener("keydown",function(event){
-
-if(event.key === "Enter"){
-
-event.preventDefault();
-
-registerCaller();
-
-}
-
-});
-
-
-micButton.addEventListener("click",function(){
-
-toggleMicrophone();
-
-});
-
-
-/* =================================
-   FIREBASE AUTHENTICATION
-================================= */
-
-onAuthStateChanged(auth,async function(user){
-
-if(user){
-
-currentUser = user;
-
-firebaseReady = true;
-
-console.log("Firebase authentication ready:",user.uid);
-
-resolveFirebaseReady();
-
-
-/* RESTORE SAVED PHONE NUMBER */
-
-try{
-
-const savedPhone = localStorage.getItem("kulzzy_live_phone");
-
-if(savedPhone && !currentPhone){
-
-if(internationalPhone){
-
-internationalPhone.setNumber(savedPhone);
-
-}else{
-
-phoneInput.value = savedPhone;
-
-}
-
-}
-
-}catch(error){
-
-console.log("Unable to load saved phone:",error);
-
-}
-
-console.log("Kulzzy World Calls is ready.");
-
-return;
-
-}
-
-
-currentUser = null;
-
-firebaseReady = false;
-
-console.log("No Firebase anonymous user.");
-
-
-try{
-
-await signInAnonymously(auth);
-
-console.log("Firebase anonymous authentication started.");
-
-}catch(error){
-
-console.error("Firebase anonymous authentication error:",error);
-
-showError(
-"Unable to connect to the live system. Please refresh the page and try again."
-);
-
-}
-
-});
-
-
-/* =================================
-   PAGE CLEANUP
-================================= */
-
-window.addEventListener("beforeunload",function(){
-
-try{
-
-if(callerRef){
-
-update(callerRef,{
-
-online:false,
-
-status:"offline",
-
-muted:true,
-
-allowedToSpeak:false,
-
-lastSeen:Date.now()
-
-});
-
-}
-
-if(webRTCConnected){
-
-closeWebRTC(callerUid);
-
-}
-
-}catch(error){
-
-console.log("Cleanup error:",error);
-
-}
-
-});
-
-
-console.log("====================================");
-
-console.log("KULZZY RADIO NETWORK");
-
-console.log("KULZZY WORLD CALLS");
-
-console.log("GLOBAL CELEBRATIONS");
-
-console.log("Firebase + WebRTC enabled");
-
-console.log("International phone input enabled");
-
-console.log("====================================");
 
 </script>
 
