@@ -1,13 +1,11 @@
 // ======================================================
-// KULZZY RADIO NETWORK
-// LIVE COMMUNITY ADMIN CONTROL
-// js/admin.js
+// KULZZY RADIO NETWORK — LIVE COMMUNITY ADMIN
+// Complete replacement: js/admin.js
+// Login loads independently of the WebRTC engine.
+// Firebase configuration and database paths are unchanged.
 // ======================================================
 
-import {
-  auth,
-  db
-} from "./firebase.js";
+import { auth, db } from "./firebase.js";
 
 import {
   signInWithEmailAndPassword,
@@ -21,1805 +19,546 @@ import {
   update
 } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-database.js";
 
-import {
-  connectHost,
-  closeWebRTC
-} from "./webrtc.js";
-
-
-// ======================================================
-// START AFTER HTML IS READY
-// ======================================================
-
 function startAdmin() {
+  const $ = id => document.getElementById(id);
 
-  console.log("🎙️ Starting Kulzzy Radio Admin...");
+  const loginBox = $("loginBox");
+  const adminPanel = $("adminPanel");
+  const adminEmail = $("adminEmail");
+  const adminPassword = $("adminPassword");
+  const loginButton = $("loginButton");
+  const logoutButton = $("logoutButton");
+  const adminMessage = $("adminMessage");
+  const controlMessage = $("controlMessage");
+  const generalMuteButton = $("generalMuteButton");
+  const allowOneButton = $("allowOneButton");
+  const callersList = $("callersList");
+  const callerCount = $("callerCount");
 
-
-  // ====================================================
-  // ELEMENTS
-  // ====================================================
-
-  const loginBox =
-    document.getElementById("loginBox");
-
-  const adminPanel =
-    document.getElementById("adminPanel");
-
-  const adminEmail =
-    document.getElementById("adminEmail");
-
-  const adminPassword =
-    document.getElementById("adminPassword");
-
-  const loginButton =
-    document.getElementById("loginButton");
-
-  const logoutButton =
-    document.getElementById("logoutButton");
-
-  const adminMessage =
-    document.getElementById("adminMessage");
-
-  const controlMessage =
-    document.getElementById("controlMessage");
-
-  const generalMuteButton =
-    document.getElementById("generalMuteButton");
-
-  const allowOneButton =
-    document.getElementById("allowOneButton");
-
-  const callersList =
-    document.getElementById("callersList");
-
-  const callerCount =
-    document.getElementById("callerCount");
-
-
-  // ====================================================
-  // CHECK IMPORTANT ELEMENTS
-  // ====================================================
-
-  console.log("Login button:", loginButton);
-  console.log("Email field:", adminEmail);
-  console.log("Password field:", adminPassword);
-
-
-  if (!loginButton) {
-
-    console.error(
-      "❌ loginButton was not found in admin.html"
-    );
-
+  if (!loginBox || !adminPanel || !adminEmail || !adminPassword ||
+      !loginButton || !callersList || !callerCount) {
+    console.error("Admin page is missing one or more required HTML elements.");
+    if (adminMessage) {
+      adminMessage.textContent =
+        "Admin page setup error: a required page element is missing. Refresh the page.";
+    }
     return;
-
   }
-
-
-  if (!adminEmail) {
-
-    console.error(
-      "❌ adminEmail was not found in admin.html"
-    );
-
-    return;
-
-  }
-
-
-  if (!adminPassword) {
-
-    console.error(
-      "❌ adminPassword was not found in admin.html"
-    );
-
-    return;
-
-  }
-
-
-  // ====================================================
-  // VARIABLES
-  // ====================================================
-
-  /*
-   * IMPORTANT
-   *
-   * We DO NOT clear this object every time
-   * Firebase sends a new snapshot.
-   *
-   * This allows previously seen callers to remain
-   * visible if another caller joins.
-   */
 
   let callers = {};
-
   let generalMute = true;
-
   let allowOneMode = false;
-
   let selectedCaller = null;
-
   let connectedCaller = null;
-
-  let callersListenerStarted = false;
-
   let callersUnsubscribe = null;
+  let webRTCModulePromise = null;
+  let loginInProgress = false;
 
+  const showLoginMessage = message => {
+    if (adminMessage) adminMessage.textContent = message || "";
+  };
 
-  // ====================================================
-  // LOGIN MESSAGE
-  // ====================================================
+  const showControlMessage = message => {
+    if (controlMessage) controlMessage.textContent = message || "";
+  };
 
-  function showLoginMessage(message) {
-
-    if (adminMessage) {
-
-      adminMessage.textContent =
-        message;
-
+  // WebRTC is loaded only when an administrator actually connects a caller.
+  // This prevents a WebRTC module loading/syntax/network problem from
+  // stopping the Firebase login button from being initialized.
+  function getWebRTC() {
+    if (!webRTCModulePromise) {
+      webRTCModulePromise = import("./webrtc.js").catch(error => {
+        webRTCModulePromise = null;
+        console.error("WebRTC module could not be loaded:", error);
+        throw new Error(
+          "The caller microphone engine could not be loaded. Login is working, but check js/webrtc.js."
+        );
+      });
     }
-
+    return webRTCModulePromise;
   }
 
-
-  function clearLoginMessage() {
-
-    if (adminMessage) {
-
-      adminMessage.textContent =
-        "";
-
-    }
-
+  async function connectCallerMicrophone(uid) {
+    const webRTC = await getWebRTC();
+    return webRTC.connectHost(uid);
   }
 
-
-  // ====================================================
-  // CONTROL MESSAGE
-  // ====================================================
-
-  function showControlMessage(message) {
-
-    if (controlMessage) {
-
-      controlMessage.textContent =
-        message;
-
-    }
-
+  async function closeCallerMicrophone(uid) {
+    if (!uid) return;
+    const webRTC = await getWebRTC();
+    return webRTC.closeWebRTC(uid);
   }
 
-
-  // ====================================================
-  // LOGIN
-  // ====================================================
-
-  loginButton.addEventListener(
-    "click",
-    async function () {
-
-      console.log(
-        "🔐 LOGIN BUTTON CLICKED"
-      );
-
-
-      clearLoginMessage();
-
-
-      const email =
-        adminEmail.value.trim();
-
-      const password =
-        adminPassword.value;
-
-
-      if (!email) {
-
-        showLoginMessage(
-          "Please enter your admin email."
-        );
-
-        return;
-
-      }
-
-
-      if (!password) {
-
-        showLoginMessage(
-          "Please enter your password."
-        );
-
-        return;
-
-      }
-
-
-      loginButton.disabled =
-        true;
-
-      loginButton.textContent =
-        "LOGGING IN...";
-
-
-      try {
-
-        console.log(
-          "Attempting Firebase login..."
-        );
-
-
-        const result =
-          await signInWithEmailAndPassword(
-            auth,
-            email,
-            password
-          );
-
-
-        console.log(
-          "✅ Firebase login successful."
-        );
-
-        console.log(
-          "Admin email:",
-          result.user.email
-        );
-
-        console.log(
-          "Admin UID:",
-          result.user.uid
-        );
-
-
-      } catch (error) {
-
-        console.error(
-          "❌ Firebase login error:",
-          error
-        );
-
-
-        let message =
-          "Unable to login.";
-
-
-        if (
-          error.code ===
-          "auth/invalid-credential"
-        ) {
-
-          message =
-            "Incorrect email or password.";
-
-        }
-
-        else if (
-          error.code ===
-          "auth/invalid-email"
-        ) {
-
-          message =
-            "Please enter a valid email address.";
-
-        }
-
-        else if (
-          error.code ===
-          "auth/user-not-found"
-        ) {
-
-          message =
-            "Admin account was not found.";
-
-        }
-
-        else if (
-          error.code ===
-          "auth/wrong-password"
-        ) {
-
-          message =
-            "Incorrect password.";
-
-        }
-
-        else if (
-          error.code ===
-          "auth/too-many-requests"
-        ) {
-
-          message =
-            "Too many login attempts. Please try again later.";
-
-        }
-
-        else if (
-          error.code ===
-          "auth/user-disabled"
-        ) {
-
-          message =
-            "This admin account has been disabled.";
-
-        }
-
-        else {
-
-          message =
-            error.message ||
-            "Unable to login.";
-
-        }
-
-
-        showLoginMessage(
-          message
-        );
-
-
-        loginButton.disabled =
-          false;
-
-        loginButton.textContent =
-          "LOGIN";
-
-      }
-
-    }
-  );
-
-
-  // ====================================================
-  // ENTER KEY LOGIN
-  // ====================================================
-
-  adminPassword.addEventListener(
-    "keydown",
-    function (event) {
-
-      if (
-        event.key ===
-        "Enter"
-      ) {
-
-        event.preventDefault();
-
-        loginButton.click();
-
-      }
-
-    }
-  );
-
-
-  // ====================================================
-  // AUTHENTICATION STATE
-  // ====================================================
-
-  onAuthStateChanged(
-    auth,
-    async function (user) {
-
-      console.log(
-        "Firebase Auth state:",
-        user
-          ? "LOGGED IN"
-          : "LOGGED OUT"
-      );
-
-
-      if (user) {
-
-        console.log(
-          "Admin email:",
-          user.email
-        );
-
-        console.log(
-          "Admin UID:",
-          user.uid
-        );
-
-
-        if (loginBox) {
-
-          loginBox.style.display =
-            "none";
-
-        }
-
-
-        if (adminPanel) {
-
-          adminPanel.style.display =
-            "block";
-
-        }
-
-
-        loginButton.disabled =
-          false;
-
-        loginButton.textContent =
-          "LOGIN";
-
-
-        clearLoginMessage();
-
-
-        await new Promise(
-          function (resolve) {
-
-            setTimeout(
-              resolve,
-              200
-            );
-
-          }
-        );
-
-
-        startCallerListener();
-
-        updateControlUI();
-
-
-      }
-
-      else {
-
-        console.log(
-          "No admin user logged in."
-        );
-
-
-        stopCallerListener();
-
-
-        if (loginBox) {
-
-          loginBox.style.display =
-            "block";
-
-        }
-
-
-        if (adminPanel) {
-
-          adminPanel.style.display =
-            "none";
-
-        }
-
-
-        loginButton.disabled =
-          false;
-
-        loginButton.textContent =
-          "LOGIN";
-
-      }
-
-    }
-  );
-
-
-  // ====================================================
-  // FIREBASE CALLER LISTENER
-  // ====================================================
-
-  function startCallerListener() {
-
-    if (
-      callersListenerStarted
-    ) {
-
-      return;
-
-    }
-
-
-    const user =
-      auth.currentUser;
-
-
-    if (!user) {
-
-      console.error(
-        "❌ Cannot read callers because no Firebase user is logged in."
-      );
-
-      return;
-
-    }
-
-
-    console.log(
-      "📡 Starting /callers listener..."
-    );
-
-    console.log(
-      "Authenticated UID:",
-      user.uid
-    );
-
-
-    const callersRef =
-      ref(
-        db,
-        "callers"
-      );
-
-
-    callersListenerStarted =
-      true;
-
-
-    callersUnsubscribe =
-      onValue(
-        callersRef,
-
-        function (snapshot) {
-
-          console.log(
-            "✅ Firebase /callers data received."
-          );
-
-
-          const data =
-            snapshot.val() || {};
-
-
-          /*
-           * ==================================================
-           * IMPORTANT FIX
-           * ==================================================
-           *
-           * DO NOT DO:
-           *
-           * callers = {};
-           *
-           * anymore.
-           *
-           * We merge Firebase records into the existing
-           * caller list.
-           *
-           * This prevents the admin panel from wiping
-           * previously displayed callers whenever Firebase
-           * sends another update.
-           */
-
-          Object.keys(data)
-            .forEach(
-              function (uid) {
-
-                const caller =
-                  data[uid];
-
-
-                if (caller) {
-
-                  /*
-                   * Update the existing caller.
-                   */
-
-                  callers[uid] =
-                    {
-                      ...(callers[uid] || {}),
-                      ...caller
-                    };
-
-                }
-
-              }
-            );
-
-
-          /*
-           * If Firebase currently contains no callers,
-           * we DO NOT clear the local list.
-           *
-           * Previously seen callers remain displayed.
-           */
-
-
-          renderCallers();
-
-        },
-
-        function (error) {
-
-          console.error(
-            "❌ FIREBASE DATABASE ERROR"
-          );
-
-          console.error(
-            "Code:",
-            error.code
-          );
-
-          console.error(
-            "Message:",
-            error.message
-          );
-
-
-          callersListenerStarted =
-            false;
-
-
-          if (callersList) {
-
-            callersList.innerHTML =
-              `
-              <div class="empty-callers">
-
-                ❌ Firebase Database Error
-
-                <br><br>
-
-                Code:
-                ${escapeHTML(
-                  error.code ||
-                  ""
-                )}
-
-                <br>
-
-                ${escapeHTML(
-                  error.message ||
-                  ""
-                )}
-
-              </div>
-              `;
-
-          }
-
-
-          /*
-           * IMPORTANT:
-           *
-           * We do NOT clear callers here.
-           */
-
-          renderCallers();
-
-
-          showControlMessage(
-            "❌ Firebase cannot read the callers database."
-          );
-
-        }
-
-      );
-
+  function escapeHTML(value) {
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
   }
 
-
-  // ====================================================
-  // STOP CALLER LISTENER
-  // ====================================================
-
-  function stopCallerListener() {
-
-    if (
-      callersUnsubscribe
-    ) {
-
-      try {
-
-        callersUnsubscribe();
-
-      }
-
-      catch (error) {
-
-        console.error(
-          "Unable to stop Firebase listener:",
-          error
-        );
-
-      }
-
+  function updateControlUI() {
+    if (generalMuteButton) {
+      generalMuteButton.classList.toggle("active", generalMute);
     }
-
-
-    callersUnsubscribe =
-      null;
-
-    callersListenerStarted =
-      false;
-
+    if (allowOneButton) {
+      allowOneButton.classList.toggle("active", allowOneMode);
+    }
   }
-
-
-  // ====================================================
-  // RENDER CALLERS
-  // ====================================================
 
   function renderCallers() {
+    const ids = Object.keys(callers);
+    callerCount.textContent = String(ids.length);
 
-    if (
-      !callersList ||
-      !callerCount
-    ) {
-
-      return;
-
-    }
-
-
-    const ids =
-      Object.keys(callers);
-
-
-    callerCount.textContent =
-      ids.length;
-
-
-    if (
-      ids.length === 0
-    ) {
-
+    if (!ids.length) {
       callersList.innerHTML =
-        `
-        <div class="empty-callers">
-          📭 No callers connected.
-        </div>
-        `;
-
+        '<div class="empty-callers">📭 No callers connected.</div>';
       return;
-
     }
 
+    callersList.innerHTML = "";
 
-    callersList.innerHTML =
-      "";
+    ids.forEach(uid => {
+      const caller = callers[uid];
+      if (!caller) return;
 
+      const isMuted = caller.muted === true;
+      const isOnline =
+        caller.online !== false && caller.status !== "disconnected";
+      const isAllowed =
+        caller.allowedToSpeak === true && caller.muted === false;
 
-    ids.forEach(
-      function (uid) {
+      let statusText = "⏳ WAITING";
+      if (!isOnline) statusText = "⚫ OFFLINE";
+      else if (isAllowed) statusText = "🎙️ SPEAKING";
+      else if (isMuted) statusText = "🔇 MUTED";
 
-        const caller =
-          callers[uid];
-
-
-        if (!caller) {
-
-          return;
-
-        }
-
-
-        const card =
-          document.createElement(
-            "div"
-          );
-
-
-        card.className =
-          "caller-card";
-
-
-        const isMuted =
-          caller.muted === true;
-
-
-        const isOnline =
-          caller.online !== false &&
-          caller.status !==
-            "disconnected";
-
-
-        const isAllowed =
-          caller.allowedToSpeak === true &&
-          caller.muted === false;
-
-
-        let statusText =
-          "⏳ WAITING";
-
-
-        if (!isOnline) {
-
-          statusText =
-            "⚫ OFFLINE";
-
-        }
-
-        else if (isAllowed) {
-
-          statusText =
-            "🎙️ SPEAKING";
-
-        }
-
-        else if (isMuted) {
-
-          statusText =
-            "🔇 MUTED";
-
-        }
-
-
-        card.innerHTML =
-          `
-          <div class="caller-information">
-
-            <div class="caller-icon">
-              👤
-            </div>
-
-            <div>
-
-              <div class="caller-phone">
-
-                ${escapeHTML(
-                  caller.phone ||
-                  "Unknown caller"
-                )}
-
-              </div>
-
-              <div class="caller-status">
-
-                ${statusText}
-
-              </div>
-
-            </div>
-
+      const card = document.createElement("div");
+      card.className = "caller-card";
+      card.innerHTML = `
+        <div class="caller-information">
+          <div class="caller-icon">👤</div>
+          <div>
+            <div class="caller-phone">${escapeHTML(caller.phone || "Unknown caller")}</div>
+            <div class="caller-status">${statusText}</div>
           </div>
+        </div>
+        <div class="caller-controls">
+          <button class="allow-button" data-action="allow" data-uid="${escapeHTML(uid)}">🎙️ ALLOW</button>
+          <button class="mute-button" data-action="mute" data-uid="${escapeHTML(uid)}">
+            ${isMuted ? "🔊 UNMUTE" : "🔇 MUTE"}
+          </button>
+          <button class="disconnect-button" data-action="disconnect" data-uid="${escapeHTML(uid)}">❌ DISCONNECT</button>
+        </div>`;
+      callersList.appendChild(card);
+    });
+  }
 
+  function stopCallerListener() {
+    if (typeof callersUnsubscribe === "function") {
+      try { callersUnsubscribe(); }
+      catch (error) { console.warn("Could not stop callers listener:", error); }
+    }
+    callersUnsubscribe = null;
+  }
 
-          <div class="caller-controls">
+  function startCallerListener() {
+    if (callersUnsubscribe || !auth.currentUser) return;
 
-            <button
-              class="allow-button"
-              data-action="allow"
-              data-uid="${escapeHTML(uid)}"
-            >
-              🎙️ ALLOW
-            </button>
+    showControlMessage("📡 Connecting to the live callers list...");
 
+    callersUnsubscribe = onValue(
+      ref(db, "callers"),
+      snapshot => {
+        const data = snapshot.val() || {};
 
-            <button
-              class="mute-button"
-              data-action="mute"
-              data-uid="${escapeHTML(uid)}"
-            >
-              ${
-                isMuted
-                  ? "🔊 UNMUTE"
-                  : "🔇 MUTE"
-              }
-            </button>
+        // Preserve the existing caller-list behaviour: merge updates so
+        // previously displayed caller records are not erased by an empty
+        // or partial snapshot.
+        Object.keys(data).forEach(uid => {
+          if (data[uid]) {
+            callers[uid] = {
+              ...(callers[uid] || {}),
+              ...data[uid]
+            };
+          }
+        });
 
-
-            <button
-              class="disconnect-button"
-              data-action="disconnect"
-              data-uid="${escapeHTML(uid)}"
-            >
-              ❌ DISCONNECT
-            </button>
-
-          </div>
-          `;
-
-
-        callersList.appendChild(
-          card
+        renderCallers();
+        showControlMessage("✅ Live callers list is connected.");
+      },
+      error => {
+        console.error("Firebase callers listener error:", error);
+        stopCallerListener();
+        showControlMessage(
+          "❌ Firebase cannot read callers: " +
+          (error.message || error.code || "Database error")
         );
-
+        callersList.innerHTML =
+          '<div class="empty-callers">❌ Unable to load callers. Check Firebase Database rules and connection.</div>';
       }
     );
-
   }
-
-
-  // ====================================================
-  // CALLER BUTTON ACTIONS
-  // ====================================================
-
-  if (callersList) {
-
-    callersList.addEventListener(
-      "click",
-      async function (event) {
-
-        const button =
-          event.target.closest(
-            "button[data-action]"
-          );
-
-
-        if (!button) {
-
-          return;
-
-        }
-
-
-        const uid =
-          button.dataset.uid;
-
-
-        const action =
-          button.dataset.action;
-
-
-        if (!uid) {
-
-          return;
-
-        }
-
-
-        if (
-          action ===
-          "allow"
-        ) {
-
-          await allowCaller(
-            uid
-          );
-
-        }
-
-
-        else if (
-          action ===
-          "mute"
-        ) {
-
-          await toggleMute(
-            uid
-          );
-
-        }
-
-
-        else if (
-          action ===
-          "disconnect"
-        ) {
-
-          await disconnectCaller(
-            uid
-          );
-
-        }
-
-      }
-    );
-
-  }
-
-
-  // ====================================================
-  // GENERAL MUTE
-  // ====================================================
-
-  if (generalMuteButton) {
-
-    generalMuteButton.addEventListener(
-      "click",
-      async function () {
-
-        await activateGeneralMute();
-
-      }
-    );
-
-  }
-
 
   async function activateGeneralMute() {
-
     try {
+      generalMute = true;
+      allowOneMode = false;
 
-      generalMute =
-        true;
+      const updates = {};
+      Object.keys(callers).forEach(uid => {
+        updates[`callers/${uid}/muted`] = true;
+        updates[`callers/${uid}/allowedToSpeak`] = false;
+        updates[`callers/${uid}/status`] = "muted";
+      });
 
-      allowOneMode =
-        false;
-
-
-      const updates =
-        {};
-
-
-      Object.keys(callers)
-        .forEach(
-          function (uid) {
-
-            updates[
-              `callers/${uid}/muted`
-            ] = true;
-
-
-            updates[
-              `callers/${uid}/allowedToSpeak`
-            ] = false;
-
-
-            updates[
-              `callers/${uid}/status`
-            ] = "muted";
-
-          }
-        );
-
-
-      if (
-        Object.keys(updates)
-          .length > 0
-      ) {
-
-        await update(
-          ref(db),
-          updates
-        );
-
+      if (Object.keys(updates).length) {
+        await update(ref(db), updates);
       }
-
 
       if (connectedCaller) {
-
-        try {
-
-          await closeWebRTC(
-            connectedCaller
-          );
-
-        }
-
-        catch (error) {
-
-          console.error(
-            "WebRTC close error:",
-            error
-          );
-
-        }
-
-
-        connectedCaller =
-          null;
-
-        selectedCaller =
-          null;
-
+        const oldUid = connectedCaller;
+        connectedCaller = null;
+        selectedCaller = null;
+        try { await closeCallerMicrophone(oldUid); }
+        catch (error) { console.error("Close microphone error:", error); }
       }
 
+      Object.keys(callers).forEach(uid => {
+        callers[uid] = {
+          ...callers[uid],
+          muted: true,
+          allowedToSpeak: false,
+          status: "muted"
+        };
+      });
 
       updateControlUI();
-
-
-      showControlMessage(
-        "🔇 General Mute is active. All callers are muted."
-      );
-
+      renderCallers();
+      showControlMessage("🔇 General Mute is active. All callers are muted.");
+    } catch (error) {
+      console.error("General mute error:", error);
+      showControlMessage("❌ Unable to activate General Mute: " + (error.message || ""));
     }
-
-    catch (error) {
-
-      console.error(
-        "General mute error:",
-        error
-      );
-
-
-      showControlMessage(
-        "❌ Unable to activate General Mute."
-      );
-
-    }
-
   }
 
-
-  // ====================================================
-  // ALLOW ONE PERSON
-  // ====================================================
-
-  if (allowOneButton) {
-
-    allowOneButton.addEventListener(
-      "click",
-      function () {
-
-        allowOneMode =
-          true;
-
-        generalMute =
-          true;
-
-
-        updateControlUI();
-
-
-        showControlMessage(
-          "🎙️ GENERAL MUTE + ALLOW 1 PERSON is active. Choose ALLOW beside one caller."
-        );
-
-      }
-    );
-
-  }
-
-
-  // ====================================================
-  // ALLOW CALLER
-  // ====================================================
-
-      async function allowCaller(uid) {
-
-    const caller =
-      callers[uid];
-
+  async function allowCaller(uid) {
+    const caller = callers[uid];
 
     if (!caller) {
-
-      showControlMessage(
-        "❌ Caller is no longer available."
-      );
-
+      showControlMessage("❌ Caller is no longer available.");
       return;
-
     }
 
-
-    if (
-      caller.online === false ||
-      caller.status ===
-        "disconnected"
-    ) {
-
-      showControlMessage(
-        "📱 This caller is offline. Their number remains in the list."
-      );
-
+    if (caller.online === false || caller.status === "disconnected") {
+      showControlMessage("📱 This caller is offline. Their number remains in the list.");
       return;
-
     }
-
 
     try {
+      const updates = {};
 
       if (allowOneMode) {
-
-        const updates =
-          {};
-
-
-        Object.keys(callers)
-          .forEach(
-            function (otherUid) {
-
-              if (
-                otherUid === uid
-              ) {
-
-                return;
-
-              }
-
-
-              updates[
-                `callers/${otherUid}/muted`
-              ] = true;
-
-
-              updates[
-                `callers/${otherUid}/allowedToSpeak`
-              ] = false;
-
-
-              updates[
-                `callers/${otherUid}/status`
-              ] = "muted";
-
-            }
-          );
-
-
-        updates[
-          `callers/${uid}/muted`
-        ] = false;
-
-
-        updates[
-          `callers/${uid}/allowedToSpeak`
-        ] = true;
-
-
-        updates[
-          `callers/${uid}/status`
-        ] = "speaking";
-
-
-        await update(
-          ref(db),
-          updates
-        );
-
+        Object.keys(callers).forEach(otherUid => {
+          if (otherUid === uid) return;
+          updates[`callers/${otherUid}/muted`] = true;
+          updates[`callers/${otherUid}/allowedToSpeak`] = false;
+          updates[`callers/${otherUid}/status`] = "muted";
+        });
       }
 
-      else {
+      updates[`callers/${uid}/muted`] = false;
+      updates[`callers/${uid}/allowedToSpeak`] = true;
+      updates[`callers/${uid}/status`] = "speaking";
+      updates[`callers/${uid}/online`] = true;
 
-        await update(
-          ref(
-            db,
-            `callers/${uid}`
-          ),
-          {
+      await update(ref(db), updates);
 
-            muted:
-              false,
-
-            allowedToSpeak:
-              true,
-
-            status:
-              "speaking",
-
-            online:
-              true
-
-          }
-        );
-
+      if (connectedCaller && connectedCaller !== uid) {
+        const oldUid = connectedCaller;
+        connectedCaller = null;
+        selectedCaller = null;
+        try { await closeCallerMicrophone(oldUid); }
+        catch (error) { console.error("Previous WebRTC close error:", error); }
       }
 
+      showControlMessage("🎙️ Caller allowed. Connecting microphone...");
+      await connectCallerMicrophone(uid);
 
-      showControlMessage(
-        "🎙️ Caller allowed. Connecting microphone..."
-      );
+      connectedCaller = uid;
+      selectedCaller = uid;
 
-
-      if (
-        connectedCaller &&
-        connectedCaller !== uid
-      ) {
-
-        try {
-
-          await closeWebRTC(
-            connectedCaller
-          );
-
+      Object.keys(updates).forEach(path => {
+        const parts = path.split("/");
+        if (parts[0] === "callers" && callers[parts[1]]) {
+          callers[parts[1]][parts[2]] = updates[path];
         }
+      });
 
-        catch (error) {
-
-          console.error(
-            "Previous WebRTC close error:",
-            error
-          );
-
-        }
-
-      }
-
-
-      await connectHost(
-        uid
-      );
-
-
-      connectedCaller =
-        uid;
-
-      selectedCaller =
-        uid;
-
-
+      renderCallers();
       showControlMessage(
         "🎙️ Caller is allowed. Waiting for them to press PLAY LIVE AUDIO."
       );
-
+    } catch (error) {
+      console.error("Allow caller error:", error);
+      showControlMessage("❌ Unable to connect this caller: " + (error.message || ""));
     }
-
-    catch (error) {
-
-      console.error(
-        "Allow caller error:",
-        error
-      );
-
-
-      showControlMessage(
-        "❌ Unable to connect this caller."
-      );
-
-    }
-
   }
-
-
-  // ====================================================
-  // MUTE / UNMUTE
-  // ====================================================
 
   async function toggleMute(uid) {
-
-    const caller =
-      callers[uid];
-
-
+    const caller = callers[uid];
     if (!caller) {
-
-      showControlMessage(
-        "❌ Caller is no longer available."
-      );
-
+      showControlMessage("❌ Caller is no longer available.");
       return;
-
     }
 
-
-    const currentlyMuted =
-      caller.muted === true;
-
+    const currentlyMuted = caller.muted === true;
 
     try {
-
       if (currentlyMuted) {
-
-        if (
-          allowOneMode &&
-          selectedCaller &&
-          selectedCaller !== uid
-        ) {
-
-          showControlMessage(
-            "GENERAL MUTE + ALLOW 1 PERSON allows only one caller."
-          );
-
+        if (allowOneMode && selectedCaller && selectedCaller !== uid) {
+          showControlMessage("GENERAL MUTE + ALLOW 1 PERSON allows only one caller.");
           return;
-
         }
 
+        await update(ref(db, `callers/${uid}`), {
+          muted: false,
+          allowedToSpeak: true,
+          status: "speaking",
+          online: true
+        });
 
-        await update(
-          ref(
-            db,
-            `callers/${uid}`
-          ),
-          {
-
-            muted:
-              false,
-
-            allowedToSpeak:
-              true,
-
-            status:
-              "speaking"
-
-          }
-        );
-
-
-        if (
-          connectedCaller !== uid
-        ) {
-
-          showControlMessage(
-            "🎙️ Connecting caller..."
-          );
-
-
+        if (connectedCaller !== uid) {
           if (connectedCaller) {
-
-            try {
-
-              await closeWebRTC(
-                connectedCaller
-              );
-
-            }
-
-            catch (error) {
-
-              console.error(
-                "Previous WebRTC close error:",
-                error
-              );
-
-            }
-
+            const oldUid = connectedCaller;
+            connectedCaller = null;
+            try { await closeCallerMicrophone(oldUid); }
+            catch (error) { console.error("Previous WebRTC close error:", error); }
           }
 
-
-          await connectHost(
-            uid
-          );
-
-
-          connectedCaller =
-            uid;
-
-          selectedCaller =
-            uid;
-
+          showControlMessage("🎙️ Connecting caller...");
+          await connectCallerMicrophone(uid);
+          connectedCaller = uid;
+          selectedCaller = uid;
         }
 
+        caller.muted = false;
+        caller.allowedToSpeak = true;
+        caller.status = "speaking";
+        showControlMessage("🔊 Caller microphone is unmuted.");
+      } else {
+        await update(ref(db, `callers/${uid}`), {
+          muted: true,
+          allowedToSpeak: false,
+          status: "muted"
+        });
 
-        showControlMessage(
-          "🔊 Caller microphone is unmuted."
-        );
-
-      }
-
-      else {
-
-        await update(
-          ref(
-            db,
-            `callers/${uid}`
-          ),
-          {
-
-            muted:
-              true,
-
-            allowedToSpeak:
-              false,
-
-            status:
-              "muted"
-
-          }
-        );
-
-
-        if (
-          connectedCaller === uid
-        ) {
-
-          try {
-
-            await closeWebRTC(
-              uid
-            );
-
-          }
-
-          catch (error) {
-
-            console.error(
-              "WebRTC mute error:",
-              error
-            );
-
-          }
-
-
-          connectedCaller =
-            null;
-
-          selectedCaller =
-            null;
-
+        if (connectedCaller === uid) {
+          connectedCaller = null;
+          selectedCaller = null;
+          try { await closeCallerMicrophone(uid); }
+          catch (error) { console.error("WebRTC mute error:", error); }
         }
 
-
-        showControlMessage(
-          "🔇 Caller microphone muted."
-        );
-
+        caller.muted = true;
+        caller.allowedToSpeak = false;
+        caller.status = "muted";
+        showControlMessage("🔇 Caller microphone muted.");
       }
 
+      renderCallers();
+    } catch (error) {
+      console.error("Mute/unmute error:", error);
+      showControlMessage("❌ Unable to change caller microphone: " + (error.message || ""));
     }
-
-    catch (error) {
-
-      console.error(
-        "Mute/unmute error:",
-        error
-      );
-
-
-      showControlMessage(
-        "❌ Unable to change caller microphone."
-      );
-
-    }
-
   }
-
-
-  // ====================================================
-  // DISCONNECT CALLER
-  // ====================================================
 
   async function disconnectCaller(uid) {
+    try {
+      // Keep the caller record in Firebase; only mark it disconnected.
+      await update(ref(db, `callers/${uid}`), {
+        online: false,
+        status: "disconnected",
+        muted: true,
+        allowedToSpeak: false
+      });
+
+      if (connectedCaller === uid) {
+        connectedCaller = null;
+        selectedCaller = null;
+        try { await closeCallerMicrophone(uid); }
+        catch (error) { console.error("WebRTC disconnect error:", error); }
+      }
+
+      if (callers[uid]) {
+        callers[uid] = {
+          ...callers[uid],
+          online: false,
+          status: "disconnected",
+          muted: true,
+          allowedToSpeak: false
+        };
+      }
+
+      renderCallers();
+      showControlMessage("❌ Caller disconnected. Their number remains in the caller list.");
+    } catch (error) {
+      console.error("Disconnect error:", error);
+      showControlMessage("❌ Unable to disconnect caller: " + (error.message || ""));
+    }
+  }
+
+  // LOGIN: this listener is registered as soon as Firebase modules load.
+  loginButton.addEventListener("click", async () => {
+    if (loginInProgress) return;
+
+    showLoginMessage("");
+    const email = adminEmail.value.trim();
+    const password = adminPassword.value;
+
+    if (!email) {
+      showLoginMessage("Please enter your admin email.");
+      adminEmail.focus();
+      return;
+    }
+
+    if (!password) {
+      showLoginMessage("Please enter your password.");
+      adminPassword.focus();
+      return;
+    }
+
+    loginInProgress = true;
+    loginButton.disabled = true;
+    loginButton.textContent = "LOGGING IN...";
 
     try {
+      await signInWithEmailAndPassword(auth, email, password);
+      showLoginMessage("");
+    } catch (error) {
+      console.error("Firebase login error:", error);
 
-      /*
-       * IMPORTANT:
-       *
-       * NEVER DELETE THE CALLER.
-       *
-       * The caller remains in Firebase.
-       */
+      const messages = {
+        "auth/invalid-credential": "Incorrect email or password.",
+        "auth/invalid-email": "Please enter a valid email address.",
+        "auth/user-not-found": "Admin account was not found.",
+        "auth/wrong-password": "Incorrect password.",
+        "auth/too-many-requests": "Too many login attempts. Please try again later.",
+        "auth/user-disabled": "This admin account has been disabled.",
+        "auth/network-request-failed": "Network error. Check your internet connection and try again.",
+        "auth/operation-not-allowed": "Email/password login is not enabled in Firebase Authentication."
+      };
 
-      await update(
-        ref(
-          db,
-          `callers/${uid}`
-        ),
-        {
-
-          online:
-            false,
-
-          status:
-            "disconnected",
-
-          muted:
-            true,
-
-          allowedToSpeak:
-            false
-
-        }
+      showLoginMessage(
+        messages[error.code] || error.message || "Unable to login. Please try again."
       );
-
-
-      if (
-        connectedCaller === uid
-      ) {
-
-        try {
-
-          await closeWebRTC(
-            uid
-          );
-
-        }
-
-        catch (error) {
-
-          console.error(
-            "WebRTC disconnect error:",
-            error
-          );
-
-        }
-
-
-        connectedCaller =
-          null;
-
-        selectedCaller =
-          null;
-
-      }
-
-
-      showControlMessage(
-        "❌ Caller disconnected. Their number remains in the caller list."
-      );
-
+      loginInProgress = false;
+      loginButton.disabled = false;
+      loginButton.textContent = "LOGIN";
     }
+  });
 
-    catch (error) {
-
-      console.error(
-        "Disconnect error:",
-        error
-      );
-
-
-      showControlMessage(
-        "❌ Unable to disconnect caller."
-      );
-
+  adminPassword.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      loginButton.click();
     }
+  });
 
+  if (generalMuteButton) {
+    generalMuteButton.addEventListener("click", activateGeneralMute);
   }
 
+  if (allowOneButton) {
+    allowOneButton.addEventListener("click", () => {
+      allowOneMode = true;
+      generalMute = true;
+      updateControlUI();
+      showControlMessage(
+        "🎙️ GENERAL MUTE + ALLOW 1 PERSON is active. Choose ALLOW beside one caller."
+      );
+    });
+  }
 
-  // ====================================================
-  // LOGOUT
-  // ====================================================
+  callersList.addEventListener("click", async event => {
+    const button = event.target.closest("button[data-action]");
+    if (!button) return;
+
+    const uid = button.dataset.uid;
+    if (!uid) return;
+
+    button.disabled = true;
+    try {
+      if (button.dataset.action === "allow") await allowCaller(uid);
+      else if (button.dataset.action === "mute") await toggleMute(uid);
+      else if (button.dataset.action === "disconnect") await disconnectCaller(uid);
+    } finally {
+      button.disabled = false;
+    }
+  });
 
   if (logoutButton) {
-
-    logoutButton.addEventListener(
-      "click",
-      async function () {
-
-        try {
-
-          if (connectedCaller) {
-
-            try {
-
-              await closeWebRTC(
-                connectedCaller
-              );
-
-            }
-
-            catch (error) {
-
-              console.error(
-                "WebRTC close error:",
-                error
-              );
-
-            }
-
-
-            connectedCaller =
-              null;
-
-            selectedCaller =
-              null;
-
-          }
-
-
-          stopCallerListener();
-
-
-          await signOut(
-            auth
-          );
-
-
+    logoutButton.addEventListener("click", async () => {
+      logoutButton.disabled = true;
+      try {
+        if (connectedCaller) {
+          const oldUid = connectedCaller;
+          connectedCaller = null;
+          selectedCaller = null;
+          try { await closeCallerMicrophone(oldUid); }
+          catch (error) { console.error("WebRTC logout close error:", error); }
         }
-
-        catch (error) {
-
-          console.error(
-            "Logout error:",
-            error
-          );
-
-
-          showControlMessage(
-            "❌ Unable to logout."
-          );
-
-        }
-
+        stopCallerListener();
+        await signOut(auth);
+      } catch (error) {
+        console.error("Logout error:", error);
+        showControlMessage("❌ Unable to logout: " + (error.message || ""));
+      } finally {
+        logoutButton.disabled = false;
       }
-    );
-
+    });
   }
 
+  onAuthStateChanged(
+    auth,
+    user => {
+      loginInProgress = false;
+      loginButton.disabled = false;
+      loginButton.textContent = "LOGIN";
 
-  // ====================================================
-  // CONTROL UI
-  // ====================================================
-
-  function updateControlUI() {
-
-    if (generalMuteButton) {
-
-      if (generalMute) {
-
-        generalMuteButton.classList.add(
-          "active"
-        );
-
+      if (user) {
+        loginBox.style.display = "none";
+        adminPanel.style.display = "block";
+        showLoginMessage("");
+        startCallerListener();
+        updateControlUI();
+        console.log("Admin authenticated:", user.email || user.uid);
+      } else {
+        stopCallerListener();
+        loginBox.style.display = "block";
+        adminPanel.style.display = "none";
+        console.log("No admin user logged in.");
       }
-
-      else {
-
-        generalMuteButton.classList.remove(
-          "active"
-        );
-
-      }
-
-    }
-
-
-    if (allowOneButton) {
-
-      if (allowOneMode) {
-
-        allowOneButton.classList.add(
-          "active"
-        );
-
-      }
-
-      else {
-
-        allowOneButton.classList.remove(
-          "active"
-        );
-
-      }
-
-    }
-
-  }
-
-
-  // ====================================================
-  // ESCAPE HTML
-  // ====================================================
-
-  function escapeHTML(value) {
-
-    return String(value)
-      .replace(
-        /&/g,
-        "&amp;"
-      )
-      .replace(
-        /</g,
-        "&lt;"
-      )
-      .replace(
-        />/g,
-        "&gt;"
-      )
-      .replace(
-        /"/g,
-        "&quot;"
-      )
-      .replace(
-        /'/g,
-        "&#039;"
+    },
+    error => {
+      console.error("Firebase authentication state error:", error);
+      loginInProgress = false;
+      loginButton.disabled = false;
+      loginButton.textContent = "LOGIN";
+      showLoginMessage(
+        "Firebase authentication could not start: " +
+        (error.message || error.code || "Please refresh and try again.")
       );
-
-  }
-
-
-  // ====================================================
-  // INITIAL STATE
-  // ====================================================
-
-  generalMute =
-    true;
-
-  allowOneMode =
-    false;
-
+    }
+  );
 
   updateControlUI();
-
-
-  console.log(
-    "✅ Kulzzy Radio Live Community Admin loaded."
-  );
-
+  console.log("Kulzzy Radio Admin initialized. Login listener is ready.");
 }
 
-
-// ======================================================
-// DOM READY
-// ======================================================
-
-if (
-  document.readyState ===
-  "loading"
-) {
-
-  document.addEventListener(
-    "DOMContentLoaded",
-    startAdmin
-  );
-
-}
-
-else {
-
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", startAdmin, { once: true });
+} else {
   startAdmin();
-
 }
