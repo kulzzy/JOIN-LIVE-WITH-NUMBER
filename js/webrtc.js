@@ -1230,6 +1230,7 @@ export async function connectCaller(
 
 // ======================================================
 // HOST
+// FIXED VERSION — ADMIN MICROPHONE TRANSMISSION
 // ======================================================
 
 export async function connectHost(
@@ -1240,26 +1241,21 @@ export async function connectHost(
     "======================================"
   );
 
-
   log(
     "🎧 HOST CONNECTION STARTING"
   );
-
 
   log(
     "Caller ID:",
     callerId
   );
 
-
   log(
     "======================================"
   );
 
 
-  if (
-    !callerId
-  ) {
+  if (!callerId) {
 
     throw new Error(
       "Caller ID is missing."
@@ -1278,6 +1274,435 @@ export async function connectHost(
 
   pendingRemoteCandidates =
     [];
+
+
+  // ====================================================
+  // CLOSE OLD CONNECTION
+  // ====================================================
+
+  if (peerConnection) {
+
+    try {
+
+      peerConnection.close();
+
+    }
+
+    catch (error) {
+
+      console.warn(
+        "Unable to close previous connection:",
+        error
+      );
+
+    }
+
+    peerConnection =
+      null;
+
+  }
+
+
+  // ====================================================
+  // STOP PREVIOUS MICROPHONE
+  // ====================================================
+
+  if (localStream) {
+
+    localStream
+      .getTracks()
+      .forEach(function(track) {
+
+        track.stop();
+
+      });
+
+    localStream =
+      null;
+
+  }
+
+
+  clearConnectionTimeout();
+
+
+  // ====================================================
+  // IMPORTANT FIX: GET ADMIN MICROPHONE
+  // ====================================================
+
+  log(
+    "🎙️ Connecting admin microphone..."
+  );
+
+
+  localStream =
+    await getMicrophone();
+
+
+  if (
+    !localStream ||
+    localStream.getAudioTracks().length === 0
+  ) {
+
+    throw new Error(
+      "Admin microphone audio track is unavailable."
+    );
+
+  }
+
+
+  log(
+    "✅ ADMIN MICROPHONE CONNECTED"
+  );
+
+
+  // ====================================================
+  // CREATE HOST CONNECTION
+  // ====================================================
+
+  peerConnection =
+    createConnection(
+      callerId,
+      "host"
+    );
+
+
+  // ====================================================
+  // IMPORTANT FIX: ADD ADMIN AUDIO TRACK
+  // ====================================================
+
+  localStream
+    .getAudioTracks()
+    .forEach(function(track) {
+
+      track.enabled = true;
+
+      peerConnection.addTrack(
+        track,
+        localStream
+      );
+
+      log(
+        "🎙️ ADMIN MICROPHONE TRACK ADDED:",
+        track.label,
+        track.readyState
+      );
+
+    });
+
+
+  // ====================================================
+  // WAIT FOR CALLER OFFER
+  // ====================================================
+
+  const offer =
+
+    await new Promise(
+      function(resolve, reject) {
+
+        let finished =
+          false;
+
+
+        const offerRef =
+          ref(
+            db,
+            `webrtc/${callerId}/offer`
+          );
+
+
+        const unsubscribe =
+
+          onValue(
+
+            offerRef,
+
+            function(snapshot) {
+
+              const data =
+                snapshot.val();
+
+
+              if (
+                data &&
+                !finished
+              ) {
+
+                finished =
+                  true;
+
+                unsubscribe();
+
+                resolve(
+                  data
+                );
+
+              }
+
+            },
+
+            function(error) {
+
+              if (finished) {
+
+                return;
+
+              }
+
+              finished =
+                true;
+
+              unsubscribe();
+
+              reject(
+                error
+              );
+
+            }
+
+          );
+
+
+        setTimeout(
+          function() {
+
+            if (finished) {
+
+              return;
+
+            }
+
+            finished =
+              true;
+
+            unsubscribe();
+
+
+            reject(
+              new Error(
+                "Timed out waiting for caller offer."
+              )
+            );
+
+          },
+          30000
+        );
+
+      }
+    );
+
+
+  log(
+    "✅ CALLER OFFER RECEIVED"
+  );
+
+
+  // ====================================================
+  // ACCEPT CALLER OFFER
+  // ====================================================
+
+  await peerConnection
+    .setRemoteDescription(
+
+      new RTCSessionDescription(
+        offer
+      )
+
+    );
+
+
+  remoteDescriptionReady =
+    true;
+
+
+  log(
+    "✅ CALLER OFFER ACCEPTED"
+  );
+
+
+  await flushPendingCandidates();
+
+
+  // ====================================================
+  // CREATE ANSWER WITH ADMIN MICROPHONE
+  // ====================================================
+
+  const answer =
+    await peerConnection.createAnswer();
+
+
+  await peerConnection.setLocalDescription(
+    answer
+  );
+
+
+  log(
+    "📡 HOST ANSWER CREATED WITH MICROPHONE"
+  );
+
+
+  // ====================================================
+  // WAIT FOR ICE
+  // ====================================================
+
+  await waitForIceGatheringComplete(
+    peerConnection
+  );
+
+
+  const description =
+    peerConnection.localDescription;
+
+
+  if (!description) {
+
+    throw new Error(
+      "Host local description was not created."
+    );
+
+  }
+
+
+  // ====================================================
+  // SAVE ANSWER
+  // ====================================================
+
+  await set(
+
+    ref(
+      db,
+      `webrtc/${callerId}/answer`
+    ),
+
+    {
+
+      type:
+        description.type,
+
+      sdp:
+        description.sdp
+
+    }
+
+  );
+
+
+  log(
+    "✅ HOST ANSWER SENT WITH TWO-WAY AUDIO"
+  );
+
+
+  // ====================================================
+  // RECEIVE CALLER ICE CANDIDATES
+  // ====================================================
+
+  callerCandidateListener =
+
+    onChildAdded(
+
+      ref(
+        db,
+        `webrtc/${callerId}/callerCandidates`
+      ),
+
+      async function(snapshot) {
+
+        const candidate =
+          snapshot.val();
+
+
+        await addRemoteCandidate(
+          candidate
+        );
+
+      }
+
+    );
+
+
+  // ====================================================
+  // CONNECTION TIMEOUT
+  // ====================================================
+
+  connectionTimeout =
+
+    setTimeout(
+      function() {
+
+        if (
+          peerConnection &&
+          peerConnection.connectionState !==
+          "connected"
+        ) {
+
+          webRTCError(
+            "Host WebRTC connection timed out."
+          );
+
+
+          log(
+            "ICE state:",
+            peerConnection.iceConnectionState
+          );
+
+
+          log(
+            "Connection state:",
+            peerConnection.connectionState
+          );
+
+        }
+
+      },
+      30000
+    );
+
+
+  // ====================================================
+  // VERIFY ADMIN MICROPHONE
+  // ====================================================
+
+  const microphoneTracks =
+    localStream.getAudioTracks();
+
+
+  microphoneTracks.forEach(
+    function(track) {
+
+      log(
+        "🎙️ ADMIN MICROPHONE STATUS:",
+        track.readyState
+      );
+
+      log(
+        "🎙️ ADMIN MICROPHONE ENABLED:",
+        track.enabled
+      );
+
+    }
+  );
+
+
+  log(
+    "======================================"
+  );
+
+  log(
+    "✅ HOST MICROPHONE TRANSMISSION READY"
+  );
+
+  log(
+    "✅ TWO-WAY AUDIO ENABLED"
+  );
+
+  log(
+    "======================================"
+  );
+
+
+  return peerConnection;
+
+}
 
 
 
