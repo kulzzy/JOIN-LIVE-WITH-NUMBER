@@ -130,7 +130,7 @@
     const adminMessage = document.getElementById("adminMessage");
 
     try {
-      await import("./js/admin.js");
+      await import("./js/admin.js?v=3");
     } catch (error) {
       console.error("Kulzzy admin module failed to load:", error);
       if (loginButton) {
