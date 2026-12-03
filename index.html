@@ -32,7 +32,7 @@ html,body{
 
 body{
     min-height:100vh;
-    padding:24px 15px;
+    padding:12px 10px;
     display:flex;
     align-items:center;
     justify-content:center;
@@ -45,7 +45,7 @@ body{
 
 .page{
     width:100%;
-    max-width:510px;
+    max-width:420px;
     margin:auto;
 }
 
@@ -53,9 +53,9 @@ body{
     position:relative;
     overflow:hidden;
     width:100%;
-    padding:30px 23px;
+    padding:18px 15px;
     border:1px solid rgba(216,180,90,.55);
-    border-radius:25px;
+    border-radius:20px;
     background:linear-gradient(155deg,rgba(17,42,68,.98),rgba(5,17,32,.99));
     box-shadow:
         0 20px 65px rgba(0,0,0,.48),
@@ -119,14 +119,14 @@ h1{
     font-size:12px;
     font-weight:bold;
     letter-spacing:1px;
-    margin:0 0 9px;
+    margin:0 0 7px;
 }
 
 .country-select,
 .phone-input{
     display:block;
     width:100%;
-    min-height:54px;
+    min-height:50px;
     border:1px solid rgba(216,180,90,.35);
     border-radius:12px;
     background:#08182a;
@@ -138,7 +138,7 @@ h1{
 
 .country-select{
     padding:0 13px;
-    margin-bottom:19px;
+    margin-bottom:13px;
 }
 
 .phone-input{
@@ -165,8 +165,8 @@ h1{
 
 .call-button{
     width:100%;
-    min-height:60px;
-    margin-top:24px;
+    min-height:54px;
+    margin-top:15px;
     border:0;
     border-radius:14px;
     background:linear-gradient(115deg,#a77a25,#f1d47d,#c49a43);
@@ -325,10 +325,9 @@ h1{
 }
 
 @media(max-width:420px){
-    body{padding:13px 10px}
-    .call-card{padding:25px 17px;border-radius:20px}
-    .description{font-size:13px}
-    .call-button{min-height:57px}
+    body{padding:10px 8px}
+    .call-card{padding:16px 13px;border-radius:18px}
+    .call-button{min-height:53px}
 }
 </style>
 </head>
@@ -342,17 +341,6 @@ h1{
 
     <!-- CALL REQUEST FORM -->
     <div id="joinArea">
-
-        <div class="eyebrow">KULZZY RADIO NETWORK</div>
-
-        <h1>CELEBRATE YOURSELF LIVE ON-AIR BY CALLING US NOW</h1>
-
-        <div class="gold-line"></div>
-
-        <p class="description">
-            Your moment deserves to be heard. Enter your international phone number
-            and request to join us live on-air.
-        </p>
 
         <label class="field-label" for="countryCode">
             SELECT YOUR COUNTRY
@@ -527,21 +515,11 @@ h1{
             maxlength="25"
         >
 
-        <p class="phone-help">
-            Select your country code and enter your number. You can also paste
-            a complete international number beginning with +.
-        </p>
-
         <button id="callNowButton" class="call-button" type="button">
             CALL NOW
         </button>
 
         <div id="formMessage" class="message"></div>
-
-        <p class="security-note">
-            Your call request will be sent to the Kulzzy Radio live studio.
-            You will be notified when the studio is ready for you.
-        </p>
 
     </div>
 
