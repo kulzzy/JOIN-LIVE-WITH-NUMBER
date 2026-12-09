@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#071426">
-
 <title>Kulzzy Radio | Celebrate Yourself Live On-Air</title>
 
 <style>
@@ -319,7 +318,6 @@ body{
 <section class="call-card">
 <div class="card-content">
 
-<!-- CALL REQUEST FORM -->
 <div id="joinArea">
 
 <label class="field-label" for="countryCode">
@@ -510,7 +508,7 @@ SELECT PAYMENT CURRENCY
     </div>
 </div>
 
-<button id="callNowButton" class="call-button" type="button" disabled>
+<button id="callNowButton" class="call-button" type="button">
 PAY & REQUEST CALL
 </button>
 
@@ -518,7 +516,8 @@ PAY & REQUEST CALL
 
 </div>
 
-<!-- PAYMENT VERIFICATION SCREEN -->
+<!-- PAYMENT VERIFICATION -->
+
 <div id="paymentScreen" class="status-screen">
 
     <div class="status-icon">💳</div>
@@ -541,6 +540,7 @@ PAY & REQUEST CALL
 </div>
 
 <!-- WAITING SCREEN -->
+
 <div id="waitingScreen" class="status-screen">
 
     <div class="status-icon">☎️</div>
@@ -562,7 +562,8 @@ PAY & REQUEST CALL
 
 </div>
 
-<!-- APPROVED / LIVE SCREEN -->
+<!-- LIVE SCREEN -->
+
 <div id="liveScreen" class="status-screen">
 
     <div class="status-icon">🎙️</div>
@@ -591,6 +592,7 @@ PAY & REQUEST CALL
 </div>
 
 <!-- DISCONNECTED SCREEN -->
+
 <div id="disconnectedScreen" class="status-screen">
 
     <div class="status-icon">📴</div>
@@ -610,27 +612,6 @@ PAY & REQUEST CALL
 
 <script type="module">
 
-import { auth, db } from "./js/firebase.js";
-
-import {
-    signInAnonymously,
-    onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
-
-import {
-    ref,
-    update,
-    onValue,
-    onDisconnect
-} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-database.js";
-
-import {
-    connectCaller,
-    muteLocalMicrophone,
-    closeWebRTC
-} from "./js/webrtc.js";
-
-
 /* =========================================
    PAYMENT CONFIGURATION
 ========================================= */
@@ -639,9 +620,14 @@ const PAYMENT_API =
     "https://kulzzy-live-call-payment.donshangti2.workers.dev";
 
 const PAYMENT_STORAGE = {
-    reference: "kulzzy_call_payment_reference",
-    token: "kulzzy_call_payment_token",
-    phone: "kulzzy_call_payment_phone"
+    reference:"kulzzy_call_payment_reference",
+    token:"kulzzy_call_payment_token",
+    phone:"kulzzy_call_payment_phone"
+};
+
+const FIXED_PRICES = {
+    USD:3.67,
+    NGN:5000
 };
 
 
@@ -681,8 +667,26 @@ const liveDescription = document.getElementById("liveDescription");
 
 
 /* =========================================
-   CALLER STATE
+   STATE
 ========================================= */
+
+let auth = null;
+let db = null;
+
+let firebaseReady = false;
+let firebaseStarting = null;
+
+let ref = null;
+let update = null;
+let onValue = null;
+let onDisconnect = null;
+
+let connectCaller = null;
+let muteLocalMicrophone = null;
+let closeWebRTC = null;
+
+let webRTCReady = false;
+let webRTCStarting = null;
 
 let callerUid = null;
 let callerRef = null;
@@ -691,18 +695,17 @@ let callerListener = null;
 let currentPhone = "";
 let callerAuthorized = false;
 let microphoneActive = false;
+
 let submitting = false;
 let connecting = false;
-let authReady = false;
-let pageLeaving = false;
+let paymentChecking = false;
 
 let priceReady = false;
-let paymentChecking = false;
-let authSigningIn = false;
+let priceRequestNumber = 0;
 
 
 /* =========================================
-   MESSAGE DISPLAY
+   MESSAGES
 ========================================= */
 
 function showMessage(element,message,type="error"){
@@ -721,12 +724,13 @@ function hideMessage(element){
 
 
 /* =========================================
-   SCREEN CONTROL — FIXED
+   SCREEN CONTROL
 ========================================= */
 
 function showScreen(screen){
 
     joinArea.classList.remove("hidden");
+    joinArea.style.display = "block";
 
     paymentScreen.style.display = "none";
     waitingScreen.style.display = "none";
@@ -735,7 +739,6 @@ function showScreen(screen){
 
     if(screen === joinArea){
 
-        joinArea.style.display = "block";
         return;
 
     }
@@ -748,18 +751,10 @@ function showScreen(screen){
 
 
 /* =========================================
-   PAYMENT BUTTON CONTROL — FIXED
+   PAYMENT BUTTON
 ========================================= */
 
 function updatePaymentButton(){
-
-    /*
-       Firebase authentication is deliberately
-       NOT required to start payment.
-
-       Firebase is required later, after payment,
-       to register the caller.
-    */
 
     callNowButton.disabled =
         !priceReady ||
@@ -792,12 +787,12 @@ function updatePaymentButton(){
 
 
 /* =========================================
-   INTERNATIONAL PHONE NORMALIZATION
+   PHONE NORMALIZATION
 ========================================= */
 
 function normalizePhone(){
 
-    let raw = String(phoneNumber.value || "").trim();
+    const raw = String(phoneNumber.value || "").trim();
 
     if(!raw){
 
@@ -812,24 +807,19 @@ function normalizePhone(){
 
         internationalNumber = "+" + digits;
 
+    }else if(digits.startsWith("00")){
+
+        internationalNumber = "+" + digits.substring(2);
+
     }else{
 
-        if(digits.startsWith("00")){
+        digits = digits.replace(/^0+/,"");
 
-            internationalNumber = "+" + digits.substring(2);
-
-        }else{
-
-            digits = digits.replace(/^0+/,"");
-
-            internationalNumber = countryCode.value + digits;
-
-        }
+        internationalNumber = countryCode.value + digits;
 
     }
 
-    const finalDigits =
-        internationalNumber.replace(/\D/g,"");
+    const finalDigits = internationalNumber.replace(/\D/g,"");
 
     if(finalDigits.length < 8 || finalDigits.length > 15){
 
@@ -844,10 +834,6 @@ function normalizePhone(){
 }
 
 
-/* =========================================
-   CALLER ID
-========================================= */
-
 function makeCallerId(phone){
 
     return "caller_" + phone.replace(/\D/g,"");
@@ -856,46 +842,49 @@ function makeCallerId(phone){
 
 
 /* =========================================
-   FIXED PAYMENT PRICES
-========================================= */
-
-const FIXED_PRICES = {
-    USD: "3.67",
-    NGN: "5000.00"
-};
-
-
-/* =========================================
-   DISPLAY PAYMENT PRICE
+   PRICE DISPLAY
 ========================================= */
 
 function displayPrice(currency,amount){
 
+    const number = Number(amount);
+
+    if(!Number.isFinite(number) || number <= 0){
+
+        return;
+
+    }
+
     if(currency === "USD"){
 
-        priceValue.textContent = "$" + Number(amount).toFixed(2);
-
-    }else{
-
         priceValue.textContent =
-            "₦" + Number(amount).toLocaleString("en-NG",{
+            "$" + number.toLocaleString("en-US",{
                 minimumFractionDigits:2,
                 maximumFractionDigits:2
             });
 
-    }
+        priceNote.textContent =
+            "One-time fee for your live celebration call. Payment in US Dollars.";
 
-    priceNote.textContent =
-        "One-time fee for your live celebration call.";
+    }else if(currency === "NGN"){
+
+        priceValue.textContent =
+            "₦" + number.toLocaleString("en-NG",{
+                minimumFractionDigits:2,
+                maximumFractionDigits:2
+            });
+
+        priceNote.textContent =
+            "One-time fee for your live celebration call. Payment in Nigerian Naira.";
+
+    }
 
 }
 
 
 /* =========================================
-   LOAD PAYMENT PRICE
+   LOAD SERVER PRICE
 ========================================= */
-
-let priceRequestNumber = 0;
 
 async function loadPrice(){
 
@@ -906,27 +895,19 @@ async function loadPrice(){
 
         priceReady = false;
         updatePaymentButton();
-
         return;
 
     }
 
     /*
-       Display the fixed price immediately.
-       The customer does not have to wait for
-       the payment server to display the price.
+       Display immediately.
+       Do not wait for the payment server.
     */
 
-    displayPrice(
-        currency,
-        FIXED_PRICES[currency]
-    );
+    displayPrice(currency,FIXED_PRICES[currency]);
 
     priceReady = true;
-
     updatePaymentButton();
-
-    hideMessage(formMessage);
 
     const controller = new AbortController();
 
@@ -970,18 +951,24 @@ async function loadPrice(){
 
         }
 
+        const returnedCurrency =
+            String(result.currency || currency).toUpperCase();
+
+        const amount = Number(result.amount);
+
         if(
-            result.currency !== currency ||
-            !Number.isFinite(Number(result.amount)) ||
-            Number(result.amount) <= 0
+            returnedCurrency !== currency ||
+            !Number.isFinite(amount) ||
+            amount <= 0
         ){
 
-            throw new Error("Invalid payment price.");
+            throw new Error("Invalid price returned by payment server.");
 
         }
 
         /*
-           Ignore outdated responses.
+           Only update if this is still the
+           customer's currently selected currency.
         */
 
         if(
@@ -989,36 +976,21 @@ async function loadPrice(){
             requestNumber === priceRequestNumber
         ){
 
-            displayPrice(
-                currency,
-                result.amount
-            );
+            displayPrice(currency,amount);
 
         }
 
-        console.log(
-            "Kulzzy payment price loaded:",
-            result.currency,
-            result.amount
-        );
-
     }catch(error){
 
-        console.error(
-            "Price loading error:",
-            error
-        );
+        console.warn("Price loading:",error);
 
         /*
-           The fixed display price remains visible.
-           The payment Worker must still validate
-           the actual checkout amount.
+           Keep the immediate fallback price.
         */
 
     }finally{
 
         clearTimeout(timeout);
-
         updatePaymentButton();
 
     }
@@ -1027,88 +999,173 @@ async function loadPrice(){
 
 
 /* =========================================
-   AUTOMATIC CURRENCY BASED ON COUNTRY
+   CURRENCY SELECTOR
 ========================================= */
 
-function syncCurrencyWithCountry(){
+currencySelect.addEventListener("change",()=>{
 
-    currencySelect.value =
-        countryCode.value === "+234" ? "NGN" : "USD";
-
-    loadPrice();
-
-}
-
-countryCode.addEventListener(
-    "change",
-    syncCurrencyWithCountry
-);
-
-currencySelect.addEventListener(
-    "change",
-    loadPrice
-);
-
-
-/* =========================================
-   FIREBASE AUTHENTICATION
-========================================= */
-
-onAuthStateChanged(auth,async(user)=>{
-
-    if(user){
-
-        authReady = true;
-        authSigningIn = false;
-
-        console.log(
-            "Kulzzy Firebase authentication ready."
-        );
-
-        return;
-
-    }
-
-    authReady = false;
+    const currency = currencySelect.value;
 
     /*
-       Prevent repeated anonymous sign-in requests.
+       Immediately change the amount and symbol.
     */
 
-    if(authSigningIn) return;
+    if(FIXED_PRICES[currency]){
 
-    authSigningIn = true;
+        displayPrice(currency,FIXED_PRICES[currency]);
 
-    try{
+        priceReady = true;
 
-        await signInAnonymously(auth);
+    }else{
 
-    }catch(error){
-
-        authSigningIn = false;
-
-        console.error(
-            "Anonymous authentication error:",
-            error
-        );
-
-        showMessage(
-            formMessage,
-            "Secure caller registration is temporarily unavailable. You can still complete payment; we will reconnect before registering your call."
-        );
+        priceReady = false;
 
     }
+
+    updatePaymentButton();
+
+    hideMessage(formMessage);
+
+    loadPrice();
 
 });
 
 
 /* =========================================
-   CREATE PAYMENT CHECKOUT — IMPROVED
+   COUNTRY SELECTOR
+========================================= */
+
+countryCode.addEventListener("change",()=>{
+
+    /*
+       Nigeria defaults to NGN.
+       Every other country defaults to USD.
+       The customer can still manually change currency.
+    */
+
+    currencySelect.value =
+        countryCode.value === "+234" ? "NGN" : "USD";
+
+    displayPrice(
+        currencySelect.value,
+        FIXED_PRICES[currencySelect.value]
+    );
+
+    priceReady = true;
+
+    updatePaymentButton();
+
+    loadPrice();
+
+});
+
+
+/* =========================================
+   FIREBASE INITIALIZATION
+   PAYMENT DOES NOT DEPEND ON THIS
+========================================= */
+
+async function initializeFirebase(){
+
+    if(firebaseReady){
+
+        return true;
+
+    }
+
+    if(firebaseStarting){
+
+        return firebaseStarting;
+
+    }
+
+    firebaseStarting = (async()=>{
+
+        try{
+
+            const firebaseModule =
+                await import("./js/firebase.js");
+
+            auth = firebaseModule.auth;
+            db = firebaseModule.db;
+
+            const authModule = await import(
+                "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js"
+            );
+
+            const databaseModule = await import(
+                "https://www.gstatic.com/firebasejs/12.1.0/firebase-database.js"
+            );
+
+            ref = databaseModule.ref;
+            update = databaseModule.update;
+            onValue = databaseModule.onValue;
+            onDisconnect = databaseModule.onDisconnect;
+
+            const {
+                signInAnonymously,
+                onAuthStateChanged
+            } = authModule;
+
+            firebaseReady = true;
+
+            onAuthStateChanged(auth,(user)=>{
+
+                if(user){
+
+                    console.log(
+                        "Kulzzy Firebase authentication ready."
+                    );
+
+                }
+
+            });
+
+            if(!auth.currentUser){
+
+                await signInAnonymously(auth);
+
+            }
+
+            console.log("Firebase initialized.");
+
+            return true;
+
+        }catch(error){
+
+            firebaseReady = false;
+
+            console.error(
+                "Firebase initialization error:",
+                error
+            );
+
+            return false;
+
+        }
+
+    })();
+
+    const result = await firebaseStarting;
+
+    firebaseStarting = null;
+
+    return result;
+
+}
+
+
+/* =========================================
+   CHECKOUT
 ========================================= */
 
 async function startPayment(){
 
-    if(submitting || paymentChecking) return;
+    if(submitting || paymentChecking){
+
+        return;
+
+    }
 
     if(!priceReady){
 
@@ -1136,21 +1193,20 @@ async function startPayment(){
     try{
 
         const phone = normalizePhone();
-
         const currency = currencySelect.value;
 
         if(!FIXED_PRICES[currency]){
 
-            throw new Error(
-                "Please select a valid payment currency."
-            );
+            throw new Error("Please select a valid payment currency.");
 
         }
 
-        callNowButton.textContent =
-            "CREATING SECURE PAYMENT...";
+        /*
+           No Firebase authentication check here.
+           Payment checkout starts independently.
+        */
 
-        const checkoutResponse = await fetch(
+        const response = await fetch(
             PAYMENT_API + "/create-checkout",
             {
                 method:"POST",
@@ -1168,8 +1224,7 @@ async function startPayment(){
             }
         );
 
-        const responseText =
-            await checkoutResponse.text();
+        const responseText = await response.text();
 
         let result;
 
@@ -1185,7 +1240,7 @@ async function startPayment(){
 
         }
 
-        if(!checkoutResponse.ok || !result.success){
+        if(!response.ok || !result.success){
 
             throw new Error(
                 result.error ||
@@ -1206,10 +1261,6 @@ async function startPayment(){
 
         }
 
-        /*
-           Only accept a secure checkout URL.
-        */
-
         const checkoutUrl = new URL(result.checkout_url);
 
         if(checkoutUrl.protocol !== "https:"){
@@ -1219,10 +1270,6 @@ async function startPayment(){
             );
 
         }
-
-        /*
-           Save payment session before leaving the page.
-        */
 
         sessionStorage.setItem(
             PAYMENT_STORAGE.reference,
@@ -1239,33 +1286,25 @@ async function startPayment(){
             phone
         );
 
-        callNowButton.textContent =
-            "OPENING PAYMENT...";
+        callNowButton.textContent = "OPENING PAYMENT...";
 
         window.location.assign(checkoutUrl.href);
 
     }catch(error){
 
-        console.error(
-            "Payment checkout error:",
-            error
-        );
+        console.error("Checkout error:",error);
 
-        let errorMessage =
-            error.message ||
+        let message = error.message ||
             "Unable to start payment. Please try again.";
 
         if(error.name === "AbortError"){
 
-            errorMessage =
-                "The payment server took too long to respond. Please check your connection and try again.";
+            message =
+                "The payment server took too long to respond. Check your connection and try again.";
 
         }
 
-        showMessage(
-            formMessage,
-            errorMessage
-        );
+        showMessage(formMessage,message);
 
         submitting = false;
 
@@ -1279,63 +1318,67 @@ async function startPayment(){
 
 }
 
-callNowButton.addEventListener(
-    "click",
-    startPayment
-);
+
+/* =========================================
+   PAY BUTTON EVENT
+========================================= */
+
+callNowButton.addEventListener("click",(event)=>{
+
+    event.preventDefault();
+
+    startPayment();
+
+});
 
 
 /* =========================================
-   WAIT FOR FIREBASE AUTHENTICATION
+   WAIT FOR FIREBASE AFTER PAYMENT
 ========================================= */
 
-function waitForAuthentication(){
+async function waitForFirebase(){
 
-    return new Promise((resolve,reject)=>{
+    const started = Date.now();
 
-        if(authReady && auth.currentUser){
+    while(Date.now() - started < 30000){
 
-            resolve();
+        if(
+            firebaseReady &&
+            auth &&
+            auth.currentUser &&
+            db
+        ){
 
-            return;
+            return true;
 
         }
 
-        const started = Date.now();
+        await initializeFirebase();
 
-        const timer = setInterval(()=>{
+        if(
+            firebaseReady &&
+            auth &&
+            auth.currentUser &&
+            db
+        ){
 
-            if(authReady && auth.currentUser){
+            return true;
 
-                clearInterval(timer);
+        }
 
-                resolve();
+        await new Promise(resolve=>setTimeout(resolve,500));
 
-                return;
+    }
 
-            }
-
-            if(Date.now() - started > 30000){
-
-                clearInterval(timer);
-
-                reject(
-                    new Error(
-                        "Secure connection timed out. Please refresh and contact Kulzzy Radio. Do not pay again."
-                    )
-                );
-
-            }
-
-        },300);
-
-    });
+    throw new Error(
+        "Secure connection timed out. Please contact Kulzzy Radio. Do not pay again."
+    );
 
 }
 
 
 /* =========================================
-   VERIFY PAYMENT WITH PAYMENT WORKER
+   PAYMENT STATUS VERIFICATION
 ========================================= */
 
 async function verifyPayment(reference,token){
@@ -1348,18 +1391,18 @@ async function verifyPayment(reference,token){
 
     try{
 
-        const url =
+        const response = await fetch(
             PAYMENT_API +
             "/status?reference=" +
             encodeURIComponent(reference) +
             "&token=" +
-            encodeURIComponent(token);
-
-        const response = await fetch(url,{
-            method:"GET",
-            cache:"no-store",
-            signal:controller.signal
-        });
+            encodeURIComponent(token),
+            {
+                method:"GET",
+                cache:"no-store",
+                signal:controller.signal
+            }
+        );
 
         const responseText = await response.text();
 
@@ -1414,19 +1457,109 @@ async function verifyPayment(reference,token){
 
 
 /* =========================================
-   WAIT FOR VERIFIED PAYMENT
+   REGISTER CALLER
+   ONLY AFTER VERIFIED PAYMENT
+========================================= */
+
+async function registerCaller(paidPhone){
+
+    try{
+
+        await waitForFirebase();
+
+        const phone = paidPhone;
+
+        if(!phone){
+
+            throw new Error("Caller phone number is missing.");
+
+        }
+
+        currentPhone = phone;
+
+        callerUid = makeCallerId(phone);
+
+        callerRef = ref(
+            db,
+            "callers/" + callerUid
+        );
+
+        const now = Date.now();
+
+        await update(callerRef,{
+
+            phone:phone,
+            status:"waiting",
+            muted:true,
+            allowedToSpeak:false,
+            online:true,
+            lastSeen:now,
+            joinedAt:now
+
+        });
+
+        await onDisconnect(callerRef).update({
+
+            online:false,
+            status:"offline",
+            muted:true,
+            allowedToSpeak:false,
+            lastSeen:Date.now()
+
+        });
+
+        waitingPhone.textContent = phone;
+        livePhone.textContent = phone;
+
+        sessionStorage.removeItem(PAYMENT_STORAGE.reference);
+        sessionStorage.removeItem(PAYMENT_STORAGE.token);
+        sessionStorage.removeItem(PAYMENT_STORAGE.phone);
+
+        showScreen(waitingScreen);
+
+        startCallerListener();
+
+    }catch(error){
+
+        console.error(
+            "Caller registration error:",
+            error
+        );
+
+        showScreen(paymentScreen);
+
+        paymentDescription.textContent =
+            "Payment was confirmed, but caller registration needs attention.";
+
+        showMessage(
+            paymentMessage,
+            (error.message || "Registration failed.") +
+            " Please contact Kulzzy Radio. Do not pay again."
+        );
+
+    }
+
+}
+
+
+/* =========================================
+   WAIT FOR PAYMENT CONFIRMATION
 ========================================= */
 
 async function waitForPayment(reference,token,phone){
 
-    if(paymentChecking) return;
+    if(paymentChecking){
+
+        return;
+
+    }
 
     paymentChecking = true;
 
     paymentPhone.textContent = phone;
 
     paymentDescription.textContent =
-        "Your checkout has returned successfully. We are waiting for secure confirmation from Bachs.";
+        "Please wait while Kulzzy Radio confirms your payment securely.";
 
     showScreen(paymentScreen);
 
@@ -1434,16 +1567,11 @@ async function waitForPayment(reference,token,phone){
 
     updatePaymentButton();
 
-    const maximumChecks = 120;
-
-    for(let attempt = 0; attempt < maximumChecks; attempt++){
+    for(let attempt=0;attempt<120;attempt++){
 
         try{
 
-            const result = await verifyPayment(
-                reference,
-                token
-            );
+            const result = await verifyPayment(reference,token);
 
             if(
                 result.paid === true &&
@@ -1457,19 +1585,6 @@ async function waitForPayment(reference,token,phone){
                     paymentMessage,
                     "Payment confirmed successfully.",
                     "success"
-                );
-
-                /*
-                   Firebase authentication is needed
-                   only at this stage.
-                */
-
-                await waitForAuthentication();
-
-                window.history.replaceState(
-                    {},
-                    document.title,
-                    window.location.pathname
                 );
 
                 paymentChecking = false;
@@ -1494,7 +1609,7 @@ async function waitForPayment(reference,token,phone){
             ){
 
                 throw new Error(
-                    "Your payment was not completed. Please contact Kulzzy Radio if money was deducted."
+                    "Your payment was not completed. Contact Kulzzy Radio if money was deducted."
                 );
 
             }
@@ -1526,12 +1641,11 @@ async function waitForPayment(reference,token,phone){
     paymentChecking = false;
 
     paymentDescription.textContent =
-        "We have not received payment confirmation yet. Your payment may still be processing. Please refresh this page later to check again.";
+        "We have not received payment confirmation yet. Your payment may still be processing.";
 
     showMessage(
         paymentMessage,
-        "Payment is not yet confirmed. Your call request has NOT been registered.",
-        "error"
+        "Payment is not yet confirmed. Your call request has NOT been registered. Please contact Kulzzy Radio before paying again."
     );
 
     updatePaymentButton();
@@ -1540,7 +1654,7 @@ async function waitForPayment(reference,token,phone){
 
 
 /* =========================================
-   RESTORE PAYMENT AFTER CHECKOUT RETURN
+   HANDLE PAYMENT RETURN
 ========================================= */
 
 async function handlePaymentReturn(){
@@ -1553,17 +1667,9 @@ async function handlePaymentReturn(){
 
     if(paymentStatus === "cancel"){
 
-        sessionStorage.removeItem(
-            PAYMENT_STORAGE.reference
-        );
-
-        sessionStorage.removeItem(
-            PAYMENT_STORAGE.token
-        );
-
-        sessionStorage.removeItem(
-            PAYMENT_STORAGE.phone
-        );
+        sessionStorage.removeItem(PAYMENT_STORAGE.reference);
+        sessionStorage.removeItem(PAYMENT_STORAGE.token);
+        sessionStorage.removeItem(PAYMENT_STORAGE.phone);
 
         window.history.replaceState(
             {},
@@ -1577,8 +1683,6 @@ async function handlePaymentReturn(){
             formMessage,
             "Payment was cancelled. You can try again whenever you are ready."
         );
-
-        updatePaymentButton();
 
         return;
 
@@ -1617,10 +1721,12 @@ async function handlePaymentReturn(){
 
     try{
 
-        await waitForPayment(
-            reference,
-            token,
-            phone
+        await waitForPayment(reference,token,phone);
+
+        window.history.replaceState(
+            {},
+            document.title,
+            window.location.pathname
         );
 
     }catch(error){
@@ -1631,6 +1737,8 @@ async function handlePaymentReturn(){
         );
 
         paymentChecking = false;
+
+        showScreen(paymentScreen);
 
         paymentDescription.textContent =
             "We could not complete payment verification.";
@@ -1649,122 +1757,44 @@ async function handlePaymentReturn(){
 
 
 /* =========================================
-   CALL REQUEST REGISTRATION
-   ONLY AFTER PAYMENT CONFIRMATION
+   LOAD WEBRTC WHEN REQUIRED
 ========================================= */
 
-async function registerCaller(paidPhone){
+async function initializeWebRTC(){
 
-    if(submitting) return;
+    if(webRTCReady){
 
-    submitting = true;
+        return true;
 
-    hideMessage(formMessage);
+    }
+
+    if(webRTCStarting){
+
+        return webRTCStarting;
+
+    }
+
+    webRTCStarting = (async()=>{
+
+        const module = await import("./js/webrtc.js");
+
+        connectCaller = module.connectCaller;
+        muteLocalMicrophone = module.muteLocalMicrophone;
+        closeWebRTC = module.closeWebRTC;
+
+        webRTCReady = true;
+
+        return true;
+
+    })();
 
     try{
 
-        if(!authReady || !auth.currentUser){
-
-            throw new Error(
-                "Please wait while we connect you."
-            );
-
-        }
-
-        const phone = paidPhone;
-
-        if(!phone){
-
-            throw new Error(
-                "Caller phone number is missing."
-            );
-
-        }
-
-        currentPhone = phone;
-
-        callerUid = makeCallerId(phone);
-
-        callerRef = ref(
-            db,
-            "callers/" + callerUid
-        );
-
-        const now = Date.now();
-
-        await update(callerRef,{
-
-            phone:phone,
-
-            status:"waiting",
-
-            muted:true,
-
-            allowedToSpeak:false,
-
-            online:true,
-
-            lastSeen:now,
-
-            joinedAt:now
-
-        });
-
-        await onDisconnect(callerRef).update({
-
-            online:false,
-
-            status:"offline",
-
-            muted:true,
-
-            allowedToSpeak:false,
-
-            lastSeen:Date.now()
-
-        });
-
-        waitingPhone.textContent = phone;
-
-        livePhone.textContent = phone;
-
-        sessionStorage.removeItem(
-            PAYMENT_STORAGE.reference
-        );
-
-        sessionStorage.removeItem(
-            PAYMENT_STORAGE.token
-        );
-
-        sessionStorage.removeItem(
-            PAYMENT_STORAGE.phone
-        );
-
-        showScreen(waitingScreen);
-
-        startCallerListener();
-
-    }catch(error){
-
-        console.error(
-            "Caller registration error:",
-            error
-        );
-
-        showScreen(paymentScreen);
-
-        paymentDescription.textContent =
-            "Payment was confirmed, but we could not register your call request.";
-
-        showMessage(
-            paymentMessage,
-            error.message ||
-            "Please refresh the page or contact Kulzzy Radio. Do not pay again."
-        );
+        return await webRTCStarting;
 
     }finally{
 
-        submitting = false;
+        webRTCStarting = null;
 
     }
 
@@ -1772,7 +1802,7 @@ async function registerCaller(paidPhone){
 
 
 /* =========================================
-   LISTEN FOR ADMIN APPROVAL
+   ADMIN APPROVAL LISTENER
 ========================================= */
 
 function startCallerListener(){
@@ -1838,7 +1868,7 @@ function startCallerListener(){
                         "YOU ARE INVITED LIVE ON-AIR!";
 
                     liveDescription.textContent =
-                        "The studio has approved your request. Press PLAY LIVE AUDIO when you are ready to activate your microphone.";
+                        "The studio has approved your request. Press PLAY LIVE AUDIO when you are ready.";
 
                     playLiveButton.classList.remove("hidden");
 
@@ -1895,8 +1925,7 @@ function startCallerListener(){
 
                     showMessage(
                         liveMessage,
-                        "The studio has muted your microphone.",
-                        "error"
+                        "The studio has muted your microphone."
                     );
 
                 }catch(error){
@@ -1917,7 +1946,7 @@ function startCallerListener(){
 
 
 /* =========================================
-   START LIVE AUDIO
+   PLAY LIVE AUDIO
 ========================================= */
 
 playLiveButton.addEventListener("click",async()=>{
@@ -1946,6 +1975,8 @@ playLiveButton.addEventListener("click",async()=>{
 
     try{
 
+        await initializeWebRTC();
+
         await connectCaller(callerUid);
 
         if(!callerAuthorized){
@@ -1959,13 +1990,9 @@ playLiveButton.addEventListener("click",async()=>{
         await update(callerRef,{
 
             muted:false,
-
             allowedToSpeak:true,
-
             status:"speaking",
-
             online:true,
-
             lastSeen:Date.now()
 
         });
@@ -2000,7 +2027,11 @@ playLiveButton.addEventListener("click",async()=>{
 
         try{
 
-            await closeWebRTC(callerUid);
+            if(closeWebRTC){
+
+                await closeWebRTC(callerUid);
+
+            }
 
         }catch(closeError){
 
@@ -2020,7 +2051,7 @@ playLiveButton.addEventListener("click",async()=>{
         showMessage(
             liveMessage,
             error.message ||
-            "Unable to connect your microphone. Please check your microphone permission and try again."
+            "Unable to connect your microphone. Check microphone permission and try again."
         );
 
     }finally{
@@ -2062,13 +2093,9 @@ muteButton.addEventListener("click",async()=>{
         await update(callerRef,{
 
             muted:nextMuted,
-
             allowedToSpeak:true,
-
             status:nextMuted ? "muted" : "speaking",
-
             online:true,
-
             lastSeen:Date.now()
 
         });
@@ -2082,7 +2109,7 @@ muteButton.addEventListener("click",async()=>{
             : "YOU ARE LIVE ON-AIR!";
 
         liveDescription.textContent = nextMuted
-            ? "Your microphone is muted. Press UNMUTE MICROPHONE when you are ready to speak."
+            ? "Your microphone is muted. Press UNMUTE MICROPHONE when you are ready."
             : "Your microphone is active. You are live with Kulzzy Radio.";
 
         showMessage(
@@ -2111,20 +2138,43 @@ muteButton.addEventListener("click",async()=>{
 
 
 /* =========================================
-   PAGE INITIALIZATION
+   INITIALIZATION
 ========================================= */
 
 async function initializePage(){
 
     /*
-       Select currency based on the country
-       and display the price immediately.
+       Nigeria starts with NGN.
+       Other countries start with USD.
     */
 
-    syncCurrencyWithCountry();
+    currencySelect.value =
+        countryCode.value === "+234" ? "NGN" : "USD";
+
+    displayPrice(
+        currencySelect.value,
+        FIXED_PRICES[currencySelect.value]
+    );
+
+    priceReady = true;
+
+    updatePaymentButton();
 
     /*
-       Handle payment return.
+       Price server runs in the background.
+    */
+
+    loadPrice();
+
+    /*
+       Firebase initializes independently.
+       It cannot block the payment form.
+    */
+
+    initializeFirebase();
+
+    /*
+       Recover payment after returning from checkout.
     */
 
     await handlePaymentReturn();
@@ -2133,12 +2183,10 @@ async function initializePage(){
 
 
 /* =========================================
-   LEAVING THE PAGE
+   PAGE EXIT
 ========================================= */
 
 window.addEventListener("beforeunload",()=>{
-
-    pageLeaving = true;
 
     if(callerListener){
 
@@ -2148,7 +2196,7 @@ window.addEventListener("beforeunload",()=>{
 
     }
 
-    if(callerUid){
+    if(callerUid && closeWebRTC){
 
         try{
 
