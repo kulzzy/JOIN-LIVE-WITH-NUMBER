@@ -87,7 +87,8 @@ body{
 }
 
 .country-select,
-.phone-input{
+.phone-input,
+.currency-select{
     display:block;
     width:100%;
     min-height:50px;
@@ -100,7 +101,8 @@ body{
     transition:.2s;
 }
 
-.country-select{
+.country-select,
+.currency-select{
     padding:0 13px;
     margin-bottom:13px;
 }
@@ -111,13 +113,43 @@ body{
 }
 
 .country-select:focus,
-.phone-input:focus{
+.phone-input:focus,
+.currency-select:focus{
     border-color:var(--gold2);
     box-shadow:0 0 0 3px rgba(216,180,90,.10);
 }
 
 .phone-input::placeholder{
     color:#71839a;
+}
+
+.price-box{
+    margin-top:5px;
+    padding:15px;
+    border:1px solid rgba(216,180,90,.35);
+    border-radius:13px;
+    background:rgba(216,180,90,.07);
+    text-align:center;
+}
+
+.price-caption{
+    color:#b9c7d7;
+    font-size:11px;
+    font-weight:bold;
+    letter-spacing:1.5px;
+    margin-bottom:7px;
+}
+
+.price-value{
+    color:var(--gold2);
+    font-size:27px;
+    font-weight:900;
+}
+
+.price-note{
+    color:#aebdce;
+    font-size:11px;
+    margin-top:6px;
 }
 
 .call-button{
@@ -128,9 +160,9 @@ body{
     border-radius:14px;
     background:linear-gradient(115deg,#a77a25,#f1d47d,#c49a43);
     color:#101a27;
-    font-size:18px;
+    font-size:17px;
     font-weight:900;
-    letter-spacing:2px;
+    letter-spacing:1.5px;
     cursor:pointer;
     box-shadow:0 8px 25px rgba(216,180,90,.2);
     transition:transform .2s,filter .2s;
@@ -288,253 +320,294 @@ body{
 <section class="call-card">
 <div class="card-content">
 
-    <!-- CALL REQUEST FORM -->
-    <div id="joinArea">
+<!-- CALL REQUEST FORM -->
+<div id="joinArea">
 
-        <label class="field-label" for="countryCode">
-            SELECT YOUR COUNTRY
-        </label>
+    <label class="field-label" for="countryCode">
+        SELECT YOUR COUNTRY
+    </label>
 
-        <select id="countryCode" class="country-select">
-            <option value="+234">🇳🇬 Nigeria (+234)</option>
-            <option value="+1">🇺🇸 United States / Canada (+1)</option>
-            <option value="+44">🇬🇧 United Kingdom (+44)</option>
-            <option value="+233">🇬🇭 Ghana (+233)</option>
-            <option value="+27">🇿🇦 South Africa (+27)</option>
-            <option value="+254">🇰🇪 Kenya (+254)</option>
-            <option value="+256">🇺🇬 Uganda (+256)</option>
-            <option value="+255">🇹🇿 Tanzania (+255)</option>
-            <option value="+237">🇨🇲 Cameroon (+237)</option>
-            <option value="+225">🇨🇮 Côte d’Ivoire (+225)</option>
-            <option value="+221">🇸🇳 Senegal (+221)</option>
-            <option value="+212">🇲🇦 Morocco (+212)</option>
-            <option value="+20">🇪🇬 Egypt (+20)</option>
-            <option value="+971">🇦🇪 UAE (+971)</option>
-            <option value="+966">🇸🇦 Saudi Arabia (+966)</option>
-            <option value="+974">🇶🇦 Qatar (+974)</option>
-            <option value="+965">🇰🇼 Kuwait (+965)</option>
-            <option value="+973">🇧🇭 Bahrain (+973)</option>
-            <option value="+968">🇴🇲 Oman (+968)</option>
-            <option value="+91">🇮🇳 India (+91)</option>
-            <option value="+92">🇵🇰 Pakistan (+92)</option>
-            <option value="+880">🇧🇩 Bangladesh (+880)</option>
-            <option value="+94">🇱🇰 Sri Lanka (+94)</option>
-            <option value="+977">🇳🇵 Nepal (+977)</option>
-            <option value="+86">🇨🇳 China (+86)</option>
-            <option value="+852">🇭🇰 Hong Kong (+852)</option>
-            <option value="+81">🇯🇵 Japan (+81)</option>
-            <option value="+82">🇰🇷 South Korea (+82)</option>
-            <option value="+65">🇸🇬 Singapore (+65)</option>
-            <option value="+60">🇲🇾 Malaysia (+60)</option>
-            <option value="+62">🇮🇩 Indonesia (+62)</option>
-            <option value="+63">🇵🇭 Philippines (+63)</option>
-            <option value="+66">🇹🇭 Thailand (+66)</option>
-            <option value="+84">🇻🇳 Vietnam (+84)</option>
-            <option value="+61">🇦🇺 Australia (+61)</option>
-            <option value="+64">🇳🇿 New Zealand (+64)</option>
-            <option value="+33">🇫🇷 France (+33)</option>
-            <option value="+49">🇩🇪 Germany (+49)</option>
-            <option value="+39">🇮🇹 Italy (+39)</option>
-            <option value="+34">🇪🇸 Spain (+34)</option>
-            <option value="+351">🇵🇹 Portugal (+351)</option>
-            <option value="+31">🇳🇱 Netherlands (+31)</option>
-            <option value="+32">🇧🇪 Belgium (+32)</option>
-            <option value="+41">🇨🇭 Switzerland (+41)</option>
-            <option value="+43">🇦🇹 Austria (+43)</option>
-            <option value="+46">🇸🇪 Sweden (+46)</option>
-            <option value="+47">🇳🇴 Norway (+47)</option>
-            <option value="+45">🇩🇰 Denmark (+45)</option>
-            <option value="+358">🇫🇮 Finland (+358)</option>
-            <option value="+353">🇮🇪 Ireland (+353)</option>
-            <option value="+48">🇵🇱 Poland (+48)</option>
-            <option value="+30">🇬🇷 Greece (+30)</option>
-            <option value="+90">🇹🇷 Türkiye (+90)</option>
-            <option value="+7">🇷🇺 Russia (+7)</option>
-            <option value="+380">🇺🇦 Ukraine (+380)</option>
-            <option value="+40">🇷🇴 Romania (+40)</option>
-            <option value="+420">🇨🇿 Czechia (+420)</option>
-            <option value="+36">🇭🇺 Hungary (+36)</option>
-            <option value="+385">🇭🇷 Croatia (+385)</option>
-            <option value="+381">🇷🇸 Serbia (+381)</option>
-            <option value="+52">🇲🇽 Mexico (+52)</option>
-            <option value="+55">🇧🇷 Brazil (+55)</option>
-            <option value="+54">🇦🇷 Argentina (+54)</option>
-            <option value="+56">🇨🇱 Chile (+56)</option>
-            <option value="+57">🇨🇴 Colombia (+57)</option>
-            <option value="+51">🇵🇪 Peru (+51)</option>
-            <option value="+58">🇻🇪 Venezuela (+58)</option>
-            <option value="+593">🇪🇨 Ecuador (+593)</option>
-            <option value="+507">🇵🇦 Panama (+507)</option>
-            <option value="+506">🇨🇷 Costa Rica (+506)</option>
-            <option value="+502">🇬🇹 Guatemala (+502)</option>
-            <option value="+1">🇯🇲 Jamaica (+1)</option>
-            <option value="+1">🇧🇸 Bahamas (+1)</option>
-            <option value="+1">🇧🇧 Barbados (+1)</option>
-            <option value="+1">🇹🇹 Trinidad and Tobago (+1)</option>
-            <option value="+352">🇱🇺 Luxembourg (+352)</option>
-            <option value="+354">🇮🇸 Iceland (+354)</option>
-            <option value="+357">🇨🇾 Cyprus (+357)</option>
-            <option value="+372">🇪🇪 Estonia (+372)</option>
-            <option value="+371">🇱🇻 Latvia (+371)</option>
-            <option value="+370">🇱🇹 Lithuania (+370)</option>
-            <option value="+421">🇸🇰 Slovakia (+421)</option>
-            <option value="+386">🇸🇮 Slovenia (+386)</option>
-            <option value="+373">🇲🇩 Moldova (+373)</option>
-            <option value="+995">🇬🇪 Georgia (+995)</option>
-            <option value="+994">🇦🇿 Azerbaijan (+994)</option>
-            <option value="+374">🇦🇲 Armenia (+374)</option>
-            <option value="+998">🇺🇿 Uzbekistan (+998)</option>
-            <option value="+960">🇲🇻 Maldives (+960)</option>
-            <option value="+855">🇰🇭 Cambodia (+855)</option>
-            <option value="+856">🇱🇦 Laos (+856)</option>
-            <option value="+95">🇲🇲 Myanmar (+95)</option>
-            <option value="+673">🇧🇳 Brunei (+673)</option>
-            <option value="+977">🇳🇵 Nepal (+977)</option>
-            <option value="+251">🇪🇹 Ethiopia (+251)</option>
-            <option value="+256">🇺🇬 Uganda (+256)</option>
-            <option value="+250">🇷🇼 Rwanda (+250)</option>
-            <option value="+260">🇿🇲 Zambia (+260)</option>
-            <option value="+263">🇿🇼 Zimbabwe (+263)</option>
-            <option value="+267">🇧🇼 Botswana (+267)</option>
-            <option value="+264">🇳🇦 Namibia (+264)</option>
-            <option value="+258">🇲🇿 Mozambique (+258)</option>
-            <option value="+244">🇦🇴 Angola (+244)</option>
-            <option value="+243">🇨🇩 DR Congo (+243)</option>
-            <option value="+242">🇨🇬 Republic of Congo (+242)</option>
-            <option value="+228">🇹🇬 Togo (+228)</option>
-            <option value="+229">🇧🇯 Benin (+229)</option>
-            <option value="+226">🇧🇫 Burkina Faso (+226)</option>
-            <option value="+224">🇬🇳 Guinea (+224)</option>
-            <option value="+220">🇬🇲 Gambia (+220)</option>
-            <option value="+232">🇸🇱 Sierra Leone (+232)</option>
-            <option value="+231">🇱🇷 Liberia (+231)</option>
-            <option value="+227">🇳🇪 Niger (+227)</option>
-            <option value="+235">🇹🇩 Chad (+235)</option>
-            <option value="+236">🇨🇫 Central African Republic (+236)</option>
-            <option value="+241">🇬🇦 Gabon (+241)</option>
-            <option value="+240">🇬🇶 Equatorial Guinea (+240)</option>
-            <option value="+239">🇸🇹 São Tomé and Príncipe (+239)</option>
-            <option value="+238">🇨🇻 Cabo Verde (+238)</option>
-            <option value="+252">🇸🇴 Somalia (+252)</option>
-            <option value="+253">🇩🇯 Djibouti (+253)</option>
-            <option value="+257">🇧🇮 Burundi (+257)</option>
-            <option value="+266">🇱🇸 Lesotho (+266)</option>
-            <option value="+268">🇸🇿 Eswatini (+268)</option>
-            <option value="+269">🇰🇲 Comoros (+269)</option>
-            <option value="+230">🇲🇺 Mauritius (+230)</option>
-            <option value="+261">🇲🇬 Madagascar (+261)</option>
-            <option value="+248">🇸🇨 Seychelles (+248)</option>
-            <option value="+218">🇱🇾 Libya (+218)</option>
-            <option value="+216">🇹🇳 Tunisia (+216)</option>
-            <option value="+213">🇩🇿 Algeria (+213)</option>
-            <option value="+249">🇸🇩 Sudan (+249)</option>
-            <option value="+211">🇸🇸 South Sudan (+211)</option>
-            <option value="+967">🇾🇪 Yemen (+967)</option>
-            <option value="+962">🇯🇴 Jordan (+962)</option>
-            <option value="+961">🇱🇧 Lebanon (+961)</option>
-            <option value="+963">🇸🇾 Syria (+963)</option>
-            <option value="+964">🇮🇶 Iraq (+964)</option>
-            <option value="+98">🇮🇷 Iran (+98)</option>
-            <option value="+972">🇮🇱 Israel (+972)</option>
-            <option value="+93">🇦🇫 Afghanistan (+93)</option>
-            <option value="+975">🇧🇹 Bhutan (+975)</option>
-            <option value="+679">🇫🇯 Fiji (+679)</option>
-            <option value="+675">🇵🇬 Papua New Guinea (+675)</option>
-            <option value="+685">🇼🇸 Samoa (+685)</option>
-            <option value="+676">🇹🇴 Tonga (+676)</option>
-            <option value="+678">🇻🇺 Vanuatu (+678)</option>
-            <option value="+677">🇸🇧 Solomon Islands (+677)</option>
-            <option value="+686">🇰🇮 Kiribati (+686)</option>
-            <option value="+691">🇫🇲 Micronesia (+691)</option>
-            <option value="+692">🇲🇭 Marshall Islands (+692)</option>
-            <option value="+680">🇵🇼 Palau (+680)</option>
-        </select>
+    <select id="countryCode" class="country-select">
+        <option value="+234">🇳🇬 Nigeria (+234)</option>
+        <option value="+1">🇺🇸 United States / Canada (+1)</option>
+        <option value="+44">🇬🇧 United Kingdom (+44)</option>
+        <option value="+233">🇬🇭 Ghana (+233)</option>
+        <option value="+27">🇿🇦 South Africa (+27)</option>
+        <option value="+254">🇰🇪 Kenya (+254)</option>
+        <option value="+256">🇺🇬 Uganda (+256)</option>
+        <option value="+255">🇹🇿 Tanzania (+255)</option>
+        <option value="+237">🇨🇲 Cameroon (+237)</option>
+        <option value="+225">🇨🇮 Côte d’Ivoire (+225)</option>
+        <option value="+221">🇸🇳 Senegal (+221)</option>
+        <option value="+212">🇲🇦 Morocco (+212)</option>
+        <option value="+20">🇪🇬 Egypt (+20)</option>
+        <option value="+971">🇦🇪 UAE (+971)</option>
+        <option value="+966">🇸🇦 Saudi Arabia (+966)</option>
+        <option value="+974">🇶🇦 Qatar (+974)</option>
+        <option value="+965">🇰🇼 Kuwait (+965)</option>
+        <option value="+973">🇧🇭 Bahrain (+973)</option>
+        <option value="+968">🇴🇲 Oman (+968)</option>
+        <option value="+91">🇮🇳 India (+91)</option>
+        <option value="+92">🇵🇰 Pakistan (+92)</option>
+        <option value="+880">🇧🇩 Bangladesh (+880)</option>
+        <option value="+94">🇱🇰 Sri Lanka (+94)</option>
+        <option value="+977">🇳🇵 Nepal (+977)</option>
+        <option value="+86">🇨🇳 China (+86)</option>
+        <option value="+852">🇭🇰 Hong Kong (+852)</option>
+        <option value="+81">🇯🇵 Japan (+81)</option>
+        <option value="+82">🇰🇷 South Korea (+82)</option>
+        <option value="+65">🇸🇬 Singapore (+65)</option>
+        <option value="+60">🇲🇾 Malaysia (+60)</option>
+        <option value="+62">🇮🇩 Indonesia (+62)</option>
+        <option value="+63">🇵🇭 Philippines (+63)</option>
+        <option value="+66">🇹🇭 Thailand (+66)</option>
+        <option value="+84">🇻🇳 Vietnam (+84)</option>
+        <option value="+61">🇦🇺 Australia (+61)</option>
+        <option value="+64">🇳🇿 New Zealand (+64)</option>
+        <option value="+33">🇫🇷 France (+33)</option>
+        <option value="+49">🇩🇪 Germany (+49)</option>
+        <option value="+39">🇮🇹 Italy (+39)</option>
+        <option value="+34">🇪🇸 Spain (+34)</option>
+        <option value="+351">🇵🇹 Portugal (+351)</option>
+        <option value="+31">🇳🇱 Netherlands (+31)</option>
+        <option value="+32">🇧🇪 Belgium (+32)</option>
+        <option value="+41">🇨🇭 Switzerland (+41)</option>
+        <option value="+43">🇦🇹 Austria (+43)</option>
+        <option value="+46">🇸🇪 Sweden (+46)</option>
+        <option value="+47">🇳🇴 Norway (+47)</option>
+        <option value="+45">🇩🇰 Denmark (+45)</option>
+        <option value="+358">🇫🇮 Finland (+358)</option>
+        <option value="+353">🇮🇪 Ireland (+353)</option>
+        <option value="+48">🇵🇱 Poland (+48)</option>
+        <option value="+30">🇬🇷 Greece (+30)</option>
+        <option value="+90">🇹🇷 Türkiye (+90)</option>
+        <option value="+7">🇷🇺 Russia (+7)</option>
+        <option value="+380">🇺🇦 Ukraine (+380)</option>
+        <option value="+40">🇷🇴 Romania (+40)</option>
+        <option value="+420">🇨🇿 Czechia (+420)</option>
+        <option value="+36">🇭🇺 Hungary (+36)</option>
+        <option value="+385">🇭🇷 Croatia (+385)</option>
+        <option value="+381">🇷🇸 Serbia (+381)</option>
+        <option value="+52">🇲🇽 Mexico (+52)</option>
+        <option value="+55">🇧🇷 Brazil (+55)</option>
+        <option value="+54">🇦🇷 Argentina (+54)</option>
+        <option value="+56">🇨🇱 Chile (+56)</option>
+        <option value="+57">🇨🇴 Colombia (+57)</option>
+        <option value="+51">🇵🇪 Peru (+51)</option>
+        <option value="+58">🇻🇪 Venezuela (+58)</option>
+        <option value="+593">🇪🇨 Ecuador (+593)</option>
+        <option value="+507">🇵🇦 Panama (+507)</option>
+        <option value="+506">🇨🇷 Costa Rica (+506)</option>
+        <option value="+502">🇬🇹 Guatemala (+502)</option>
+        <option value="+1">🇯🇲 Jamaica (+1)</option>
+        <option value="+1">🇧🇸 Bahamas (+1)</option>
+        <option value="+1">🇧🇧 Barbados (+1)</option>
+        <option value="+1">🇹🇹 Trinidad and Tobago (+1)</option>
+        <option value="+352">🇱🇺 Luxembourg (+352)</option>
+        <option value="+354">🇮🇸 Iceland (+354)</option>
+        <option value="+357">🇨🇾 Cyprus (+357)</option>
+        <option value="+372">🇪🇪 Estonia (+372)</option>
+        <option value="+371">🇱🇻 Latvia (+371)</option>
+        <option value="+370">🇱🇹 Lithuania (+370)</option>
+        <option value="+421">🇸🇰 Slovakia (+421)</option>
+        <option value="+386">🇸🇮 Slovenia (+386)</option>
+        <option value="+373">🇲🇩 Moldova (+373)</option>
+        <option value="+995">🇬🇪 Georgia (+995)</option>
+        <option value="+994">🇦🇿 Azerbaijan (+994)</option>
+        <option value="+374">🇦🇲 Armenia (+374)</option>
+        <option value="+998">🇺🇿 Uzbekistan (+998)</option>
+        <option value="+960">🇲🇻 Maldives (+960)</option>
+        <option value="+855">🇰🇭 Cambodia (+855)</option>
+        <option value="+856">🇱🇦 Laos (+856)</option>
+        <option value="+95">🇲🇲 Myanmar (+95)</option>
+        <option value="+673">🇧🇳 Brunei (+673)</option>
+        <option value="+251">🇪🇹 Ethiopia (+251)</option>
+        <option value="+250">🇷🇼 Rwanda (+250)</option>
+        <option value="+260">🇿🇲 Zambia (+260)</option>
+        <option value="+263">🇿🇼 Zimbabwe (+263)</option>
+        <option value="+267">🇧🇼 Botswana (+267)</option>
+        <option value="+264">🇳🇦 Namibia (+264)</option>
+        <option value="+258">🇲🇿 Mozambique (+258)</option>
+        <option value="+244">🇦🇴 Angola (+244)</option>
+        <option value="+243">🇨🇩 DR Congo (+243)</option>
+        <option value="+242">🇨🇬 Republic of Congo (+242)</option>
+        <option value="+228">🇹🇬 Togo (+228)</option>
+        <option value="+229">🇧🇯 Benin (+229)</option>
+        <option value="+226">🇧🇫 Burkina Faso (+226)</option>
+        <option value="+224">🇬🇳 Guinea (+224)</option>
+        <option value="+220">🇬🇲 Gambia (+220)</option>
+        <option value="+232">🇸🇱 Sierra Leone (+232)</option>
+        <option value="+231">🇱🇷 Liberia (+231)</option>
+        <option value="+227">🇳🇪 Niger (+227)</option>
+        <option value="+235">🇹🇩 Chad (+235)</option>
+        <option value="+236">🇨🇫 Central African Republic (+236)</option>
+        <option value="+241">🇬🇦 Gabon (+241)</option>
+        <option value="+240">🇬🇶 Equatorial Guinea (+240)</option>
+        <option value="+239">🇸🇹 São Tomé and Príncipe (+239)</option>
+        <option value="+238">🇨🇻 Cabo Verde (+238)</option>
+        <option value="+252">🇸🇴 Somalia (+252)</option>
+        <option value="+253">🇩🇯 Djibouti (+253)</option>
+        <option value="+257">🇧🇮 Burundi (+257)</option>
+        <option value="+266">🇱🇸 Lesotho (+266)</option>
+        <option value="+268">🇸🇿 Eswatini (+268)</option>
+        <option value="+269">🇰🇲 Comoros (+269)</option>
+        <option value="+230">🇲🇺 Mauritius (+230)</option>
+        <option value="+261">🇲🇬 Madagascar (+261)</option>
+        <option value="+248">🇸🇨 Seychelles (+248)</option>
+        <option value="+218">🇱🇾 Libya (+218)</option>
+        <option value="+216">🇹🇳 Tunisia (+216)</option>
+        <option value="+213">🇩🇿 Algeria (+213)</option>
+        <option value="+249">🇸🇩 Sudan (+249)</option>
+        <option value="+211">🇸🇸 South Sudan (+211)</option>
+        <option value="+967">🇾🇪 Yemen (+967)</option>
+        <option value="+962">🇯🇴 Jordan (+962)</option>
+        <option value="+961">🇱🇧 Lebanon (+961)</option>
+        <option value="+963">🇸🇾 Syria (+963)</option>
+        <option value="+964">🇮🇶 Iraq (+964)</option>
+        <option value="+98">🇮🇷 Iran (+98)</option>
+        <option value="+972">🇮🇱 Israel (+972)</option>
+        <option value="+93">🇦🇫 Afghanistan (+93)</option>
+        <option value="+975">🇧🇹 Bhutan (+975)</option>
+        <option value="+679">🇫🇯 Fiji (+679)</option>
+        <option value="+675">🇵🇬 Papua New Guinea (+675)</option>
+        <option value="+685">🇼🇸 Samoa (+685)</option>
+        <option value="+676">🇹🇴 Tonga (+676)</option>
+        <option value="+678">🇻🇺 Vanuatu (+678)</option>
+        <option value="+677">🇸🇧 Solomon Islands (+677)</option>
+        <option value="+686">🇰🇮 Kiribati (+686)</option>
+        <option value="+691">🇫🇲 Micronesia (+691)</option>
+        <option value="+692">🇲🇭 Marshall Islands (+692)</option>
+        <option value="+680">🇵🇼 Palau (+680)</option>
+    </select>
 
-        <label class="field-label" for="phoneNumber">
-            YOUR PHONE NUMBER
-        </label>
+    <label class="field-label" for="phoneNumber">
+        YOUR PHONE NUMBER
+    </label>
 
-        <input
-            id="phoneNumber"
-            class="phone-input"
-            type="tel"
-            inputmode="tel"
-            autocomplete="tel-national"
-            placeholder="Enter your phone number"
-            maxlength="25"
-        >
+    <input
+        id="phoneNumber"
+        class="phone-input"
+        type="tel"
+        inputmode="tel"
+        autocomplete="tel-national"
+        placeholder="Enter your phone number"
+        maxlength="25"
+    >
 
-        <button id="callNowButton" class="call-button" type="button">
-            CALL NOW
-        </button>
+    <label class="field-label" for="currencySelect" style="margin-top:15px">
+        SELECT PAYMENT CURRENCY
+    </label>
 
-        <div id="formMessage" class="message"></div>
+    <select id="currencySelect" class="currency-select">
+        <option value="USD">USD — US Dollar</option>
+        <option value="NGN">NGN — Nigerian Naira</option>
+    </select>
 
+    <div class="price-box">
+        <div class="price-caption">LIVE CELEBRATION CALL FEE</div>
+        <div class="price-value" id="priceValue">Loading price...</div>
+        <div class="price-note" id="priceNote">
+            Price is calculated from the current exchange rate.
+        </div>
     </div>
 
+    <button id="callNowButton" class="call-button" type="button" disabled>
+        PAY & REQUEST CALL
+    </button>
 
-    <!-- WAITING SCREEN -->
-    <div id="waitingScreen" class="status-screen">
+    <div id="formMessage" class="message"></div>
 
-        <div class="status-icon">☎️</div>
-
-        <h2 class="status-title">YOUR CALL REQUEST HAS BEEN RECEIVED</h2>
-
-        <p class="status-text">
-            Please stay connected. The Kulzzy Radio studio has received your
-            request. Our team will invite you to speak live on-air.
-        </p>
-
-        <div class="phone-display" id="waitingPhone"></div>
-
-        <p class="status-text">
-            <span class="pulse"></span>
-            Waiting for studio approval...
-        </p>
-
-    </div>
+</div>
 
 
-    <!-- APPROVED / LIVE SCREEN -->
-    <div id="liveScreen" class="status-screen">
+<!-- PAYMENT VERIFICATION SCREEN -->
+<div id="paymentScreen" class="status-screen">
 
-        <div class="status-icon">🎙️</div>
+    <div class="status-icon">💳</div>
 
-        <h2 class="status-title" id="liveTitle">YOU ARE INVITED LIVE ON-AIR!</h2>
+    <h2 class="status-title">VERIFYING YOUR PAYMENT</h2>
 
-        <p class="status-text" id="liveDescription">
-            The studio has approved your request. When you are ready,
-            press the button below to activate your microphone.
-        </p>
+    <p class="status-text" id="paymentDescription">
+        Please wait while Kulzzy Radio confirms your payment securely.
+    </p>
 
-        <div class="phone-display" id="livePhone"></div>
+    <div class="phone-display" id="paymentPhone"></div>
 
-        <button id="playLiveButton" class="live-button" type="button">
-            PLAY LIVE AUDIO
-        </button>
+    <p class="status-text">
+        <span class="pulse"></span>
+        Checking payment confirmation...
+    </p>
 
-        <button id="muteButton" class="mute-button hidden" type="button">
-            MUTE MICROPHONE
-        </button>
+    <div id="paymentMessage" class="message"></div>
 
-        <div id="liveMessage" class="message"></div>
-
-    </div>
+</div>
 
 
-    <!-- DISCONNECTED SCREEN -->
-    <div id="disconnectedScreen" class="status-screen">
+<!-- WAITING SCREEN -->
+<div id="waitingScreen" class="status-screen">
 
-        <div class="status-icon">📴</div>
+    <div class="status-icon">☎️</div>
 
-        <h2 class="status-title">CALL SESSION ENDED</h2>
+    <h2 class="status-title">YOUR CALL REQUEST HAS BEEN RECEIVED</h2>
 
-        <p class="status-text">
-            Your live call session has ended. Thank you for celebrating
-            with Kulzzy Radio.
-        </p>
+    <p class="status-text">
+        Your payment has been confirmed. Please stay connected.
+        The Kulzzy Radio studio has received your request.
+        Our team will invite you to speak live on-air.
+    </p>
 
-    </div>
+    <div class="phone-display" id="waitingPhone"></div>
+
+    <p class="status-text">
+        <span class="pulse"></span>
+        Waiting for studio approval...
+    </p>
+
+</div>
+
+
+<!-- APPROVED / LIVE SCREEN -->
+<div id="liveScreen" class="status-screen">
+
+    <div class="status-icon">🎙️</div>
+
+    <h2 class="status-title" id="liveTitle">
+        YOU ARE INVITED LIVE ON-AIR!
+    </h2>
+
+    <p class="status-text" id="liveDescription">
+        The studio has approved your request. When you are ready,
+        press the button below to activate your microphone.
+    </p>
+
+    <div class="phone-display" id="livePhone"></div>
+
+    <button id="playLiveButton" class="live-button" type="button">
+        PLAY LIVE AUDIO
+    </button>
+
+    <button id="muteButton" class="mute-button hidden" type="button">
+        MUTE MICROPHONE
+    </button>
+
+    <div id="liveMessage" class="message"></div>
+
+</div>
+
+
+<!-- DISCONNECTED SCREEN -->
+<div id="disconnectedScreen" class="status-screen">
+
+    <div class="status-icon">📴</div>
+
+    <h2 class="status-title">CALL SESSION ENDED</h2>
+
+    <p class="status-text">
+        Your live call session has ended. Thank you for celebrating
+        with Kulzzy Radio.
+    </p>
+
+</div>
 
 </div>
 </section>
@@ -566,23 +639,46 @@ import {
 
 
 /* =========================================
+   PAYMENT CONFIGURATION
+========================================= */
+
+const PAYMENT_API =
+    "https://kulzzy-live-call-payment.donshangti2.workers.dev";
+
+const PAYMENT_STORAGE = {
+    reference: "kulzzy_call_payment_reference",
+    token: "kulzzy_call_payment_token",
+    phone: "kulzzy_call_payment_phone"
+};
+
+
+/* =========================================
    ELEMENTS
 ========================================= */
 
 const joinArea = document.getElementById("joinArea");
+const paymentScreen = document.getElementById("paymentScreen");
 const waitingScreen = document.getElementById("waitingScreen");
 const liveScreen = document.getElementById("liveScreen");
 const disconnectedScreen = document.getElementById("disconnectedScreen");
 
 const countryCode = document.getElementById("countryCode");
 const phoneNumber = document.getElementById("phoneNumber");
+const currencySelect = document.getElementById("currencySelect");
+
+const priceValue = document.getElementById("priceValue");
+const priceNote = document.getElementById("priceNote");
 
 const callNowButton = document.getElementById("callNowButton");
 const playLiveButton = document.getElementById("playLiveButton");
 const muteButton = document.getElementById("muteButton");
 
 const formMessage = document.getElementById("formMessage");
+const paymentMessage = document.getElementById("paymentMessage");
 const liveMessage = document.getElementById("liveMessage");
+
+const paymentDescription = document.getElementById("paymentDescription");
+const paymentPhone = document.getElementById("paymentPhone");
 
 const waitingPhone = document.getElementById("waitingPhone");
 const livePhone = document.getElementById("livePhone");
@@ -607,12 +703,15 @@ let connecting = false;
 let authReady = false;
 let pageLeaving = false;
 
+let priceReady = false;
+let paymentChecking = false;
+
 
 /* =========================================
    MESSAGE DISPLAY
 ========================================= */
 
-function showMessage(element, message, type="error"){
+function showMessage(element,message,type="error"){
     element.textContent = message;
     element.className = "message " + type;
 }
@@ -630,11 +729,27 @@ function hideMessage(element){
 function showScreen(screen){
 
     joinArea.classList.add("hidden");
+
+    paymentScreen.style.display = "none";
     waitingScreen.style.display = "none";
     liveScreen.style.display = "none";
     disconnectedScreen.style.display = "none";
 
     screen.style.display = "block";
+}
+
+
+/* =========================================
+   BUTTON CONTROL
+========================================= */
+
+function updatePaymentButton(){
+
+    callNowButton.disabled =
+        !authReady ||
+        !priceReady ||
+        submitting ||
+        paymentChecking;
 }
 
 
@@ -653,44 +768,35 @@ function normalizePhone(){
     let digits = raw.replace(/\D/g,"");
     let internationalNumber;
 
-    /*
-       If the caller pasted a complete international number,
-       preserve that country code rather than adding the selected
-       country code again.
-    */
-
     if(raw.startsWith("+")){
 
         internationalNumber = "+" + digits;
 
     }else{
 
-        /*
-           If the caller pasted a number beginning with 00,
-           convert the international prefix to +.
-        */
-
         if(digits.startsWith("00")){
-            internationalNumber = "+" + digits.substring(2);
-        }else{
 
-            /*
-               Remove the domestic leading zero before adding
-               the selected international dialling code.
-            */
+            internationalNumber = "+" + digits.substring(2);
+
+        }else{
 
             digits = digits.replace(/^0+/,"");
 
-            const dialCode = countryCode.value;
+            internationalNumber = countryCode.value + digits;
 
-            internationalNumber = dialCode + digits;
         }
+
     }
 
-    const finalDigits = internationalNumber.replace(/\D/g,"");
+    const finalDigits =
+        internationalNumber.replace(/\D/g,"");
 
-    if(finalDigits.length < 7 || finalDigits.length > 15){
-        throw new Error("Please enter a valid international phone number.");
+    if(finalDigits.length < 8 || finalDigits.length > 15){
+
+        throw new Error(
+            "Please enter a valid international phone number."
+        );
+
     }
 
     return "+" + finalDigits;
@@ -709,33 +815,120 @@ function makeCallerId(phone){
 
 
 /* =========================================
+   LOAD PRICE FROM PAYMENT WORKER
+========================================= */
+
+async function loadPrice(){
+
+    priceReady = false;
+    updatePaymentButton();
+
+    priceValue.textContent = "Loading price...";
+
+    const currency = currencySelect.value;
+
+    try{
+
+        const response = await fetch(
+            PAYMENT_API +
+            "/price?currency=" +
+            encodeURIComponent(currency),
+            {
+                method:"GET",
+                cache:"no-store"
+            }
+        );
+
+        const result = await response.json();
+
+        if(!response.ok){
+            throw new Error(
+                result.error || "Unable to load price."
+            );
+        }
+
+        if(currency === "USD"){
+
+            priceValue.textContent =
+                "$" + result.amount;
+
+            priceNote.textContent =
+                "Equivalent of ₦5,000 using the current exchange rate.";
+
+        }else{
+
+            priceValue.textContent =
+                "₦" + Number(result.amount).toLocaleString("en-NG",{
+                    minimumFractionDigits:2,
+                    maximumFractionDigits:2
+                });
+
+            priceNote.textContent =
+                "Fixed Nigerian Naira payment price.";
+
+        }
+
+        priceReady = true;
+
+    }catch(error){
+
+        console.error("Price loading error:",error);
+
+        priceValue.textContent = "Unavailable";
+
+        priceNote.textContent =
+            "Please refresh the page to load the current price.";
+
+        showMessage(
+            formMessage,
+            "We could not load the payment price. Please try again."
+        );
+
+    }
+
+    updatePaymentButton();
+
+}
+
+currencySelect.addEventListener("change",loadPrice);
+
+
+/* =========================================
    FIREBASE AUTHENTICATION
 ========================================= */
 
-onAuthStateChanged(auth, async (user)=>{
+onAuthStateChanged(auth,async(user)=>{
 
     if(user){
+
         authReady = true;
-        callNowButton.disabled = false;
+
+        updatePaymentButton();
+
         return;
     }
 
     try{
 
-        callNowButton.disabled = true;
+        authReady = false;
+
+        updatePaymentButton();
 
         await signInAnonymously(auth);
 
     }catch(error){
 
-        console.error("Anonymous authentication error:",error);
+        console.error(
+            "Anonymous authentication error:",
+            error
+        );
 
         showMessage(
             formMessage,
             "We could not connect securely. Please refresh and try again."
         );
 
-        callNowButton.disabled = true;
+        updatePaymentButton();
 
     }
 
@@ -743,36 +936,512 @@ onAuthStateChanged(auth, async (user)=>{
 
 
 /* =========================================
-   CALL REQUEST REGISTRATION
+   CREATE PAYMENT CHECKOUT
 ========================================= */
 
-async function registerCaller(){
+async function startPayment(){
+
+    if(submitting || paymentChecking) return;
+
+    submitting = true;
+
+    updatePaymentButton();
+
+    hideMessage(formMessage);
+
+    try{
+
+        const phone = normalizePhone();
+
+        const currency = currencySelect.value;
+
+        if(!authReady || !auth.currentUser){
+
+            throw new Error(
+                "Please wait while we connect securely."
+            );
+
+        }
+
+        callNowButton.textContent =
+            "CREATING SECURE PAYMENT...";
+
+        const checkoutResponse = await fetch(
+            PAYMENT_API + "/create-checkout",
+            {
+                method:"POST",
+
+                headers:{
+                    "Content-Type":"application/json"
+                },
+
+                body:JSON.stringify({
+                    phone:phone,
+                    currency:currency
+                })
+            }
+        );
+
+        const result = await checkoutResponse.json();
+
+        if(!checkoutResponse.ok || !result.success){
+
+            throw new Error(
+                result.error ||
+                "Unable to create payment checkout."
+            );
+
+        }
+
+        if(
+            !result.reference ||
+            !result.payment_token ||
+            !result.checkout_url
+        ){
+
+            throw new Error(
+                "Payment provider returned incomplete checkout information."
+            );
+
+        }
+
+        /*
+          Only accept a secure checkout URL.
+        */
+
+        const checkoutUrl = new URL(result.checkout_url);
+
+        if(checkoutUrl.protocol !== "https:"){
+
+            throw new Error(
+                "The payment provider returned an insecure checkout address."
+            );
+
+        }
+
+        /*
+          Save the private payment token and phone number
+          before leaving the caller page.
+
+          The token is NOT placed in the return URL.
+        */
+
+        sessionStorage.setItem(
+            PAYMENT_STORAGE.reference,
+            result.reference
+        );
+
+        sessionStorage.setItem(
+            PAYMENT_STORAGE.token,
+            result.payment_token
+        );
+
+        sessionStorage.setItem(
+            PAYMENT_STORAGE.phone,
+            phone
+        );
+
+        callNowButton.textContent =
+            "OPENING PAYMENT...";
+
+        window.location.assign(checkoutUrl.href);
+
+    }catch(error){
+
+        console.error("Payment checkout error:",error);
+
+        showMessage(
+            formMessage,
+            error.message ||
+            "Unable to start payment. Please try again."
+        );
+
+        callNowButton.textContent =
+            "PAY & REQUEST CALL";
+
+        submitting = false;
+
+        updatePaymentButton();
+
+    }
+
+}
+
+callNowButton.addEventListener("click",startPayment);
+
+
+/* =========================================
+   WAIT FOR FIREBASE AUTHENTICATION
+========================================= */
+
+function waitForAuthentication(){
+
+    return new Promise((resolve,reject)=>{
+
+        if(authReady && auth.currentUser){
+
+            resolve();
+
+            return;
+        }
+
+        const started = Date.now();
+
+        const timer = setInterval(()=>{
+
+            if(authReady && auth.currentUser){
+
+                clearInterval(timer);
+
+                resolve();
+
+                return;
+            }
+
+            if(Date.now() - started > 30000){
+
+                clearInterval(timer);
+
+                reject(
+                    new Error(
+                        "Secure connection timed out. Please refresh and try again."
+                    )
+                );
+
+            }
+
+        },300);
+
+    });
+
+}
+
+
+/* =========================================
+   VERIFY PAYMENT WITH PAYMENT WORKER
+========================================= */
+
+async function verifyPayment(reference,token){
+
+    const url =
+        PAYMENT_API +
+        "/status?reference=" +
+        encodeURIComponent(reference) +
+        "&token=" +
+        encodeURIComponent(token);
+
+    const response = await fetch(url,{
+        method:"GET",
+        cache:"no-store"
+    });
+
+    const result = await response.json();
+
+    if(response.status === 403){
+
+        throw new Error(
+            "Payment verification failed. Please contact Kulzzy Radio."
+        );
+
+    }
+
+    if(response.status === 404){
+
+        throw new Error(
+            "Payment record not found. Please contact Kulzzy Radio."
+        );
+
+    }
+
+    if(!response.ok){
+
+        throw new Error(
+            result.error || "Payment verification is unavailable."
+        );
+
+    }
+
+    return result;
+
+}
+
+
+/* =========================================
+   WAIT FOR VERIFIED PAYMENT
+========================================= */
+
+async function waitForPayment(reference,token,phone){
+
+    if(paymentChecking) return;
+
+    paymentChecking = true;
+
+    paymentScreen.style.display = "block";
+
+    paymentPhone.textContent = phone;
+
+    paymentDescription.textContent =
+        "Your checkout has returned successfully. We are waiting for secure confirmation from Bachs.";
+
+    showScreen(paymentScreen);
+
+    hideMessage(paymentMessage);
+
+    updatePaymentButton();
+
+    /*
+       Check for up to 6 minutes.
+       A successful redirect is NOT treated as payment.
+       Only the verified Worker status can unlock registration.
+    */
+
+    const maximumChecks = 120;
+
+    for(let attempt = 0; attempt < maximumChecks; attempt++){
+
+        try{
+
+            const result = await verifyPayment(
+                reference,
+                token
+            );
+
+            if(result.paid === true && result.status === "paid"){
+
+                paymentDescription.textContent =
+                    "Your payment has been confirmed. Connecting your call request...";
+
+                showMessage(
+                    paymentMessage,
+                    "Payment confirmed successfully.",
+                    "success"
+                );
+
+                await waitForAuthentication();
+
+                /*
+                   Remove payment-return parameters.
+                */
+
+                window.history.replaceState(
+                    {},
+                    document.title,
+                    window.location.pathname
+                );
+
+                /*
+                   Register the caller ONLY after verified payment.
+                */
+
+                paymentChecking = false;
+
+                await registerCaller(phone);
+
+                return;
+
+            }
+
+            if(result.status === "review_required"){
+
+                throw new Error(
+                    "Your payment needs manual verification. Please contact Kulzzy Radio."
+                );
+
+            }
+
+        }catch(error){
+
+            if(
+                error.message.includes("verification failed") ||
+                error.message.includes("not found") ||
+                error.message.includes("manual verification")
+            ){
+
+                throw error;
+
+            }
+
+            console.warn(
+                "Payment status check:",
+                error
+            );
+
+        }
+
+        await new Promise(resolve=>setTimeout(resolve,3000));
+
+    }
+
+    paymentChecking = false;
+
+    paymentDescription.textContent =
+        "We have not received payment confirmation yet. Your payment may still be processing. Please refresh this page later to check again.";
+
+    showMessage(
+        paymentMessage,
+        "Payment is not yet confirmed. Your call request has NOT been registered.",
+        "error"
+    );
+
+}
+
+
+/* =========================================
+   RESTORE PAYMENT AFTER CHECKOUT RETURN
+========================================= */
+
+async function handlePaymentReturn(){
+
+    const params = new URLSearchParams(
+        window.location.search
+    );
+
+    const paymentStatus = params.get("payment");
+
+    if(paymentStatus === "cancel"){
+
+        sessionStorage.removeItem(
+            PAYMENT_STORAGE.reference
+        );
+
+        sessionStorage.removeItem(
+            PAYMENT_STORAGE.token
+        );
+
+        sessionStorage.removeItem(
+            PAYMENT_STORAGE.phone
+        );
+
+        window.history.replaceState(
+            {},
+            document.title,
+            window.location.pathname
+        );
+
+        showScreen(joinArea);
+
+        showMessage(
+            formMessage,
+            "Payment was cancelled. You can try again whenever you are ready."
+        );
+
+        return;
+
+    }
+
+    if(paymentStatus !== "success"){
+
+        return;
+
+    }
+
+    const reference = sessionStorage.getItem(
+        PAYMENT_STORAGE.reference
+    );
+
+    const token = sessionStorage.getItem(
+        PAYMENT_STORAGE.token
+    );
+
+    const phone = sessionStorage.getItem(
+        PAYMENT_STORAGE.phone
+    );
+
+    if(!reference || !token || !phone){
+
+        showScreen(joinArea);
+
+        showMessage(
+            formMessage,
+            "Your payment session could not be recovered. Please contact Kulzzy Radio before making another payment."
+        );
+
+        return;
+
+    }
+
+    try{
+
+        await waitForPayment(
+            reference,
+            token,
+            phone
+        );
+
+    }catch(error){
+
+        console.error(
+            "Payment return error:",
+            error
+        );
+
+        paymentChecking = false;
+
+        paymentDescription.textContent =
+            "We could not complete payment verification.";
+
+        showMessage(
+            paymentMessage,
+            error.message ||
+            "Please contact Kulzzy Radio for assistance."
+        );
+
+    }
+
+}
+
+
+/* =========================================
+   CALL REQUEST REGISTRATION
+   ONLY AFTER PAYMENT CONFIRMATION
+========================================= */
+
+async function registerCaller(paidPhone){
 
     if(submitting) return;
 
     submitting = true;
-    callNowButton.disabled = true;
+
     hideMessage(formMessage);
 
     try{
 
         if(!authReady || !auth.currentUser){
-            throw new Error("Please wait while we connect you.");
+
+            throw new Error(
+                "Please wait while we connect you."
+            );
+
         }
 
-        const phone = normalizePhone();
+        /*
+          The phone number comes from the saved,
+          verified checkout session.
+        */
+
+        const phone = paidPhone;
+
+        if(!phone){
+
+            throw new Error(
+                "Caller phone number is missing."
+            );
+
+        }
 
         currentPhone = phone;
+
         callerUid = makeCallerId(phone);
 
-        callerRef = ref(db,"callers/" + callerUid);
+        callerRef = ref(
+            db,
+            "callers/" + callerUid
+        );
 
         const now = Date.now();
 
         /*
-           IMPORTANT:
-           This keeps the existing database structure expected
-           by the current admin.js and WebRTC files.
+           Existing Firebase structure preserved.
         */
 
         await update(callerRef,{
@@ -794,7 +1463,7 @@ async function registerCaller(){
         });
 
         /*
-           Preserve the existing disconnect behavior.
+           Existing disconnect behavior preserved.
         */
 
         await onDisconnect(callerRef).update({
@@ -812,7 +1481,25 @@ async function registerCaller(){
         });
 
         waitingPhone.textContent = phone;
+
         livePhone.textContent = phone;
+
+        /*
+           Clear payment session only after
+           successful Firebase registration.
+        */
+
+        sessionStorage.removeItem(
+            PAYMENT_STORAGE.reference
+        );
+
+        sessionStorage.removeItem(
+            PAYMENT_STORAGE.token
+        );
+
+        sessionStorage.removeItem(
+            PAYMENT_STORAGE.phone
+        );
 
         showScreen(waitingScreen);
 
@@ -820,14 +1507,21 @@ async function registerCaller(){
 
     }catch(error){
 
-        console.error("Caller registration error:",error);
-
-        showMessage(
-            formMessage,
-            error.message || "Unable to send your call request. Please try again."
+        console.error(
+            "Caller registration error:",
+            error
         );
 
-        callNowButton.disabled = false;
+        showScreen(paymentScreen);
+
+        paymentDescription.textContent =
+            "Payment was confirmed, but we could not register your call request.";
+
+        showMessage(
+            paymentMessage,
+            error.message ||
+            "Please refresh the page or contact Kulzzy Radio. Do not pay again."
+        );
 
     }finally{
 
@@ -836,8 +1530,6 @@ async function registerCaller(){
     }
 
 }
-
-callNowButton.addEventListener("click",registerCaller);
 
 
 /* =========================================
@@ -849,128 +1541,153 @@ function startCallerListener(){
     if(!callerRef) return;
 
     if(callerListener){
+
         callerListener();
+
         callerListener = null;
+
     }
 
-    callerListener = onValue(callerRef,async(snapshot)=>{
+    callerListener = onValue(
+        callerRef,
+        async(snapshot)=>{
 
-        if(!snapshot.exists()) return;
+            if(!snapshot.exists()) return;
 
-        const data = snapshot.val() || {};
+            const data = snapshot.val() || {};
 
-        /*
-           Admin disconnected this caller.
-        */
+            /*
+               Admin disconnected this caller.
+            */
 
-        if(
-            data.status === "disconnected" ||
-            data.online === false
-        ){
+            if(
+                data.status === "disconnected" ||
+                data.online === false
+            ){
 
-            callerAuthorized = false;
+                callerAuthorized = false;
 
-            if(microphoneActive){
-                try{
-                    await muteLocalMicrophone(true);
-                    await closeWebRTC(callerUid);
-                }catch(error){
-                    console.warn(error);
-                }
-            }
+                if(microphoneActive){
 
-            microphoneActive = false;
+                    try{
 
-            showScreen(disconnectedScreen);
+                        await muteLocalMicrophone(true);
 
-            return;
-        }
+                        await closeWebRTC(callerUid);
 
+                    }catch(error){
 
-        /*
-           Admin has approved the caller.
-           The microphone is NOT activated automatically.
-        */
+                        console.warn(error);
 
-        if(data.allowedToSpeak === true){
+                    }
 
-            callerAuthorized = true;
-
-            showScreen(liveScreen);
-
-            if(!microphoneActive){
-
-                liveTitle.textContent = "YOU ARE INVITED LIVE ON-AIR!";
-
-                liveDescription.textContent =
-                    "The studio has approved your request. Press PLAY LIVE AUDIO when you are ready to activate your microphone.";
-
-                playLiveButton.classList.remove("hidden");
-                playLiveButton.disabled = false;
-
-            }
-
-        }else{
-
-            callerAuthorized = false;
-
-            if(microphoneActive){
-
-                try{
-                    await muteLocalMicrophone(true);
-                }catch(error){
-                    console.warn(error);
                 }
 
                 microphoneActive = false;
 
-                muteButton.classList.add("hidden");
-                playLiveButton.classList.remove("hidden");
+                showScreen(disconnectedScreen);
 
-                liveTitle.textContent = "MICROPHONE ON HOLD";
+                return;
 
-                liveDescription.textContent =
-                    "The studio has temporarily placed your microphone on hold.";
+            }
+
+
+            /*
+               Admin has approved the caller.
+            */
+
+            if(data.allowedToSpeak === true){
+
+                callerAuthorized = true;
+
+                showScreen(liveScreen);
+
+                if(!microphoneActive){
+
+                    liveTitle.textContent =
+                        "YOU ARE INVITED LIVE ON-AIR!";
+
+                    liveDescription.textContent =
+                        "The studio has approved your request. Press PLAY LIVE AUDIO when you are ready to activate your microphone.";
+
+                    playLiveButton.classList.remove("hidden");
+
+                    playLiveButton.disabled = false;
+
+                }
 
             }else{
 
-                showScreen(waitingScreen);
+                callerAuthorized = false;
+
+                if(microphoneActive){
+
+                    try{
+
+                        await muteLocalMicrophone(true);
+
+                    }catch(error){
+
+                        console.warn(error);
+
+                    }
+
+                    microphoneActive = false;
+
+                    muteButton.classList.add("hidden");
+
+                    playLiveButton.classList.remove("hidden");
+
+                    liveTitle.textContent =
+                        "MICROPHONE ON HOLD";
+
+                    liveDescription.textContent =
+                        "The studio has temporarily placed your microphone on hold.";
+
+                }else{
+
+                    showScreen(waitingScreen);
+
+                }
+
+            }
+
+
+            /*
+               If the admin mutes the caller,
+               mute the local microphone too.
+            */
+
+            if(data.muted === true && microphoneActive){
+
+                try{
+
+                    await muteLocalMicrophone(true);
+
+                    microphoneActive = false;
+
+                    muteButton.textContent =
+                        "UNMUTE MICROPHONE";
+
+                    showMessage(
+                        liveMessage,
+                        "The studio has muted your microphone.",
+                        "error"
+                    );
+
+                }catch(error){
+
+                    console.error(
+                        "Microphone mute error:",
+                        error
+                    );
+
+                }
 
             }
 
         }
-
-
-        /*
-           If the admin mutes the caller, mute the caller's
-           local microphone as well.
-        */
-
-        if(data.muted === true && microphoneActive){
-
-            try{
-
-                await muteLocalMicrophone(true);
-
-                microphoneActive = false;
-
-                muteButton.textContent = "UNMUTE MICROPHONE";
-
-                showMessage(
-                    liveMessage,
-                    "The studio has muted your microphone.",
-                    "error"
-                );
-
-            }catch(error){
-
-                console.error("Microphone mute error:",error);
-
-            }
-
-        }
-
-    });
+    );
 
 }
 
@@ -984,37 +1701,43 @@ playLiveButton.addEventListener("click",async()=>{
     if(connecting || microphoneActive) return;
 
     if(!callerUid || !callerAuthorized){
+
         showMessage(
             liveMessage,
             "Please wait for the studio to approve your call."
         );
+
         return;
+
     }
 
     connecting = true;
+
     playLiveButton.disabled = true;
 
     hideMessage(liveMessage);
 
-    playLiveButton.textContent = "CONNECTING TO STUDIO...";
+    playLiveButton.textContent =
+        "CONNECTING TO STUDIO...";
 
     try{
 
         /*
-           Existing WebRTC engine is retained.
-           This is only activated after caller approval
-           and the caller's own button press.
+           Existing WebRTC engine retained.
         */
 
         await connectCaller(callerUid);
 
         /*
-           Recheck the authorization state before enabling
-           the caller's speaking status.
+           Recheck authorization.
         */
 
         if(!callerAuthorized){
-            throw new Error("The studio approval is no longer active.");
+
+            throw new Error(
+                "The studio approval is no longer active."
+            );
+
         }
 
         await update(callerRef,{
@@ -1033,7 +1756,8 @@ playLiveButton.addEventListener("click",async()=>{
 
         microphoneActive = true;
 
-        liveTitle.textContent = "YOU ARE LIVE ON-AIR!";
+        liveTitle.textContent =
+            "YOU ARE LIVE ON-AIR!";
 
         liveDescription.textContent =
             "Your microphone is connected. You are now live with Kulzzy Radio.";
@@ -1041,7 +1765,9 @@ playLiveButton.addEventListener("click",async()=>{
         playLiveButton.classList.add("hidden");
 
         muteButton.classList.remove("hidden");
-        muteButton.textContent = "MUTE MICROPHONE";
+
+        muteButton.textContent =
+            "MUTE MICROPHONE";
 
         showMessage(
             liveMessage,
@@ -1051,23 +1777,34 @@ playLiveButton.addEventListener("click",async()=>{
 
     }catch(error){
 
-        console.error("Live audio connection error:",error);
+        console.error(
+            "Live audio connection error:",
+            error
+        );
 
         try{
+
             await closeWebRTC(callerUid);
+
         }catch(closeError){
+
             console.warn(closeError);
+
         }
 
         microphoneActive = false;
 
         playLiveButton.classList.remove("hidden");
+
         playLiveButton.disabled = false;
-        playLiveButton.textContent = "PLAY LIVE AUDIO";
+
+        playLiveButton.textContent =
+            "PLAY LIVE AUDIO";
 
         showMessage(
             liveMessage,
-            error.message || "Unable to connect your microphone. Please check your microphone permission and try again."
+            error.message ||
+            "Unable to connect your microphone. Please check your microphone permission and try again."
         );
 
     }finally{
@@ -1075,7 +1812,9 @@ playLiveButton.addEventListener("click",async()=>{
         connecting = false;
 
         if(!microphoneActive){
+
             playLiveButton.disabled = false;
+
         }
 
     }
@@ -1089,7 +1828,11 @@ playLiveButton.addEventListener("click",async()=>{
 
 muteButton.addEventListener("click",async()=>{
 
-    if(!microphoneActive || !callerUid || !callerRef) return;
+    if(!microphoneActive || !callerUid || !callerRef){
+
+        return;
+
+    }
 
     const currentlyMuted =
         muteButton.textContent.includes("UNMUTE");
@@ -1136,7 +1879,10 @@ muteButton.addEventListener("click",async()=>{
 
     }catch(error){
 
-        console.error("Microphone control error:",error);
+        console.error(
+            "Microphone control error:",
+            error
+        );
 
         showMessage(
             liveMessage,
@@ -1149,6 +1895,28 @@ muteButton.addEventListener("click",async()=>{
 
 
 /* =========================================
+   PAGE INITIALIZATION
+========================================= */
+
+async function initializePage(){
+
+    /*
+       Load the current payment price.
+    */
+
+    await loadPrice();
+
+    /*
+       If Bachs has returned the caller,
+       verify the payment before registration.
+    */
+
+    await handlePaymentReturn();
+
+}
+
+
+/* =========================================
    LEAVING THE PAGE
 ========================================= */
 
@@ -1157,27 +1925,40 @@ window.addEventListener("beforeunload",()=>{
     pageLeaving = true;
 
     if(callerListener){
+
         callerListener();
+
         callerListener = null;
+
     }
 
     if(callerUid){
 
         /*
            Firebase onDisconnect handles the offline update.
-           Close the local WebRTC session without deleting
-           the caller's database record.
+           Close local WebRTC without deleting the record.
         */
 
         try{
+
             closeWebRTC(callerUid);
+
         }catch(error){
+
             console.warn(error);
+
         }
 
     }
 
 });
+
+
+/* =========================================
+   START
+========================================= */
+
+initializePage();
 
 </script>
 
