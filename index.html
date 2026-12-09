@@ -151,6 +151,29 @@ body{
     margin-top:6px;
 }
 
+/* GLOBAL BOOKING PAUSE NOTICE */
+
+.booking-notice{
+    display:none;
+    margin:0 0 15px;
+    padding:15px 13px;
+    border:1px solid rgba(255,98,98,.55);
+    border-radius:12px;
+    background:rgba(255,70,70,.10);
+    color:#ffe0e0;
+    text-align:center;
+    font-size:13px;
+    line-height:1.6;
+}
+
+.booking-notice strong{
+    display:block;
+    color:#ffb6b6;
+    font-size:15px;
+    margin-bottom:5px;
+    letter-spacing:.5px;
+}
+
 .call-button{
     width:100%;
     min-height:54px;
@@ -319,6 +342,14 @@ body{
 <div class="card-content">
 
 <div id="joinArea">
+
+<!-- GLOBAL BOOKING STATUS -->
+<div
+    id="bookingPausedNotice"
+    class="booking-notice"
+    role="status"
+    aria-live="polite">
+</div>
 
 <label class="field-label" for="countryCode">
 SELECT YOUR COUNTRY
@@ -665,6 +696,9 @@ const livePhone = document.getElementById("livePhone");
 const liveTitle = document.getElementById("liveTitle");
 const liveDescription = document.getElementById("liveDescription");
 
+const bookingPausedNotice =
+    document.getElementById("bookingPausedNotice");
+
 
 /* =========================================
    STATE
@@ -703,6 +737,17 @@ let paymentChecking = false;
 let priceReady = false;
 let priceRequestNumber = 0;
 
+/* GLOBAL BOOKING STATUS */
+
+const BOOKING_PAUSE_PATH =
+    "settings/liveCallBookingsPaused";
+
+let bookingPaused = false;
+let bookingStatusLoaded = false;
+let bookingStatusError = "";
+let bookingListener = null;
+let bookingRetryTimer = null;
+
 
 /* =========================================
    MESSAGES
@@ -719,6 +764,119 @@ function hideMessage(element){
 
     element.textContent = "";
     element.className = "message";
+
+}
+
+
+/* =========================================
+   GLOBAL BOOKING AVAILABILITY
+========================================= */
+
+function renderBookingAvailability(){
+
+    if(!bookingPausedNotice) return;
+
+    if(!bookingStatusLoaded){
+
+        bookingPausedNotice.style.display = "block";
+
+        bookingPausedNotice.innerHTML =
+            "<strong>CHECKING BOOKING AVAILABILITY...</strong>" +
+            "Please wait while we check whether live-call bookings are open.";
+
+    }else if(bookingPaused){
+
+        bookingPausedNotice.style.display = "block";
+
+        bookingPausedNotice.innerHTML =
+            "<strong>⏸ LIVE CALL BOOKINGS ARE TEMPORARILY PAUSED</strong>" +
+            "We are currently attending to existing requests. " +
+            "Please check back later. Thank you for your patience.";
+
+    }else{
+
+        bookingPausedNotice.style.display = "none";
+        bookingPausedNotice.textContent = "";
+
+    }
+
+    updatePaymentButton();
+
+}
+
+
+function startBookingAvailabilityListener(){
+
+    if(
+        !db ||
+        !ref ||
+        !onValue ||
+        bookingListener
+    ){
+
+        return;
+
+    }
+
+    bookingStatusLoaded = false;
+    bookingStatusError = "";
+
+    renderBookingAvailability();
+
+    bookingListener = onValue(
+        ref(db,BOOKING_PAUSE_PATH),
+
+        snapshot=>{
+
+            bookingPaused = snapshot.val() === true;
+
+            bookingStatusLoaded = true;
+            bookingStatusError = "";
+
+            renderBookingAvailability();
+
+            console.log(
+                bookingPaused
+                    ? "Kulzzy live-call bookings are paused."
+                    : "Kulzzy live-call bookings are open."
+            );
+
+        },
+
+        error=>{
+
+            console.error(
+                "Global booking status listener error:",
+                error
+            );
+
+            if(typeof bookingListener === "function"){
+                bookingListener();
+            }
+
+            bookingListener = null;
+
+            bookingStatusLoaded = false;
+
+            bookingStatusError =
+                error.message || "Firebase status could not be read.";
+
+            renderBookingAvailability();
+
+            if(bookingRetryTimer){
+                clearTimeout(bookingRetryTimer);
+            }
+
+            bookingRetryTimer = setTimeout(()=>{
+
+                bookingRetryTimer = null;
+
+                startBookingAvailabilityListener();
+
+            },5000);
+
+        }
+    );
 
 }
 
@@ -758,6 +916,8 @@ function updatePaymentButton(){
 
     callNowButton.disabled =
         !priceReady ||
+        !bookingStatusLoaded ||
+        bookingPaused ||
         submitting ||
         paymentChecking;
 
@@ -770,6 +930,16 @@ function updatePaymentButton(){
 
         callNowButton.textContent =
             "VERIFYING PAYMENT...";
+
+    }else if(!bookingStatusLoaded){
+
+        callNowButton.textContent =
+            "CHECKING BOOKINGS...";
+
+    }else if(bookingPaused){
+
+        callNowButton.textContent =
+            "BOOKINGS TEMPORARILY PAUSED";
 
     }else if(!priceReady){
 
@@ -899,11 +1069,6 @@ async function loadPrice(){
 
     }
 
-    /*
-       Display immediately.
-       Do not wait for the payment server.
-    */
-
     displayPrice(currency,FIXED_PRICES[currency]);
 
     priceReady = true;
@@ -966,11 +1131,6 @@ async function loadPrice(){
 
         }
 
-        /*
-           Only update if this is still the
-           customer's currently selected currency.
-        */
-
         if(
             currencySelect.value === currency &&
             requestNumber === priceRequestNumber
@@ -983,10 +1143,6 @@ async function loadPrice(){
     }catch(error){
 
         console.warn("Price loading:",error);
-
-        /*
-           Keep the immediate fallback price.
-        */
 
     }finally{
 
@@ -1005,10 +1161,6 @@ async function loadPrice(){
 currencySelect.addEventListener("change",()=>{
 
     const currency = currencySelect.value;
-
-    /*
-       Immediately change the amount and symbol.
-    */
 
     if(FIXED_PRICES[currency]){
 
@@ -1037,12 +1189,6 @@ currencySelect.addEventListener("change",()=>{
 
 countryCode.addEventListener("change",()=>{
 
-    /*
-       Nigeria defaults to NGN.
-       Every other country defaults to USD.
-       The customer can still manually change currency.
-    */
-
     currencySelect.value =
         countryCode.value === "+234" ? "NGN" : "USD";
 
@@ -1062,7 +1208,6 @@ countryCode.addEventListener("change",()=>{
 
 /* =========================================
    FIREBASE INITIALIZATION
-   PAYMENT DOES NOT DEPEND ON THIS
 ========================================= */
 
 async function initializeFirebase(){
@@ -1127,6 +1272,8 @@ async function initializeFirebase(){
 
             }
 
+            startBookingAvailabilityListener();
+
             console.log("Firebase initialized.");
 
             return true;
@@ -1167,6 +1314,30 @@ async function startPayment(){
 
     }
 
+    if(!bookingStatusLoaded){
+
+        showMessage(
+            formMessage,
+            "We are checking whether live-call bookings are open. Please try again shortly."
+        );
+
+        return;
+
+    }
+
+    if(bookingPaused){
+
+        renderBookingAvailability();
+
+        showMessage(
+            formMessage,
+            "Live-call bookings are temporarily paused. Please check back later."
+        );
+
+        return;
+
+    }
+
     if(!priceReady){
 
         showMessage(
@@ -1202,9 +1373,19 @@ async function startPayment(){
         }
 
         /*
-           No Firebase authentication check here.
-           Payment checkout starts independently.
+           Check the latest booking status again
+           immediately before creating checkout.
         */
+
+        if(!bookingStatusLoaded || bookingPaused){
+
+            throw new Error(
+                bookingPaused
+                    ? "Live-call bookings are temporarily paused. Please check back later."
+                    : "Booking availability could not be confirmed. Please try again shortly."
+            );
+
+        }
 
         const response = await fetch(
             PAYMENT_API + "/create-checkout",
@@ -1458,7 +1639,7 @@ async function verifyPayment(reference,token){
 
 /* =========================================
    REGISTER CALLER
-   ONLY AFTER VERIFIED PAYMENT
+   EXISTING PAID CUSTOMERS ARE NOT BLOCKED
 ========================================= */
 
 async function registerCaller(paidPhone){
@@ -2143,11 +2324,6 @@ muteButton.addEventListener("click",async()=>{
 
 async function initializePage(){
 
-    /*
-       Nigeria starts with NGN.
-       Other countries start with USD.
-    */
-
     currencySelect.value =
         countryCode.value === "+234" ? "NGN" : "USD";
 
@@ -2160,21 +2336,39 @@ async function initializePage(){
 
     updatePaymentButton();
 
-    /*
-       Price server runs in the background.
-    */
+    renderBookingAvailability();
 
     loadPrice();
 
     /*
-       Firebase initializes independently.
-       It cannot block the payment form.
+       Firebase and booking availability initialize
+       independently from the payment-return process.
     */
 
-    initializeFirebase();
+    initializeFirebase().then(ready=>{
+
+        if(!ready && !bookingStatusLoaded){
+
+            if(bookingRetryTimer){
+                clearTimeout(bookingRetryTimer);
+            }
+
+            bookingRetryTimer = setTimeout(()=>{
+
+                bookingRetryTimer = null;
+
+                initializeFirebase();
+
+            },6000);
+
+        }
+
+    });
 
     /*
-       Recover payment after returning from checkout.
+       Already-paid customers can still complete
+       payment verification and caller registration,
+       even when new bookings are paused.
     */
 
     await handlePaymentReturn();
@@ -2187,6 +2381,22 @@ async function initializePage(){
 ========================================= */
 
 window.addEventListener("beforeunload",()=>{
+
+    if(typeof bookingListener === "function"){
+
+        bookingListener();
+
+        bookingListener = null;
+
+    }
+
+    if(bookingRetryTimer){
+
+        clearTimeout(bookingRetryTimer);
+
+        bookingRetryTimer = null;
+
+    }
 
     if(callerListener){
 
