@@ -505,9 +505,9 @@ body{
 
     <div class="price-box">
         <div class="price-caption">LIVE CELEBRATION CALL FEE</div>
-        <div class="price-value" id="priceValue">Loading price...</div>
+        <div class="price-value" id="priceValue">$3.67</div>
         <div class="price-note" id="priceNote">
-            Price is calculated from the current exchange rate.
+            One-time fee for your live celebration call.
         </div>
     </div>
 
@@ -815,78 +815,163 @@ function makeCallerId(phone){
 
 
 /* =========================================
-   LOAD PRICE FROM PAYMENT WORKER
+   FIXED PAYMENT PRICES
+========================================= */
+
+const FIXED_PRICES = {
+    USD: "3.67",
+    NGN: "5000.00"
+};
+
+
+/* =========================================
+   DISPLAY PAYMENT PRICE
+========================================= */
+
+function displayPrice(currency,amount){
+
+    if(currency === "USD"){
+
+        priceValue.textContent = "$" + amount;
+
+    }else{
+
+        priceValue.textContent =
+            "₦" + Number(amount).toLocaleString("en-NG",{
+                minimumFractionDigits:2,
+                maximumFractionDigits:2
+            });
+
+    }
+
+    priceNote.textContent =
+        "One-time fee for your live celebration call.";
+
+}
+
+
+/* =========================================
+   LOAD PAYMENT PRICE — IMPROVED
 ========================================= */
 
 async function loadPrice(){
 
-    priceReady = false;
+    const currency = currencySelect.value;
+
+    /*
+       Display the fixed price immediately.
+       This does not depend on internet speed.
+    */
+
+    displayPrice(
+        currency,
+        FIXED_PRICES[currency]
+    );
+
+    priceReady = true;
+
     updatePaymentButton();
 
-    priceValue.textContent = "Loading price...";
+    hideMessage(formMessage);
 
-    const currency = currencySelect.value;
+    /*
+       Verify the price from the payment Worker
+       in the background.
+    */
+
+    const controller = new AbortController();
+
+    const timeout = setTimeout(()=>{
+        controller.abort();
+    },12000);
 
     try{
 
         const response = await fetch(
             PAYMENT_API +
             "/price?currency=" +
-            encodeURIComponent(currency),
+            encodeURIComponent(currency) +
+            "&_=" + Date.now(),
             {
                 method:"GET",
-                cache:"no-store"
+                cache:"no-store",
+                signal:controller.signal
             }
         );
 
-        const result = await response.json();
+        const responseText = await response.text();
+
+        let result;
+
+        try{
+
+            result = JSON.parse(responseText);
+
+        }catch{
+
+            throw new Error("Invalid price response.");
+
+        }
 
         if(!response.ok){
+
             throw new Error(
-                result.error || "Unable to load price."
+                result.error || "Price service unavailable."
             );
-        }
-
-        if(currency === "USD"){
-
-            priceValue.textContent =
-                "$" + result.amount;
-
-            priceNote.textContent =
-                "Equivalent of ₦5,000 using the current exchange rate.";
-
-        }else{
-
-            priceValue.textContent =
-                "₦" + Number(result.amount).toLocaleString("en-NG",{
-                    minimumFractionDigits:2,
-                    maximumFractionDigits:2
-                });
-
-            priceNote.textContent =
-                "Fixed Nigerian Naira payment price.";
 
         }
 
-        priceReady = true;
+        if(
+            result.currency !== currency ||
+            !Number.isFinite(Number(result.amount)) ||
+            Number(result.amount) <= 0
+        ){
+
+            throw new Error("Invalid payment price.");
+
+        }
+
+        /*
+           Make sure a delayed response from an
+           earlier currency selection cannot replace
+           the currently selected currency.
+        */
+
+        if(currencySelect.value === currency){
+
+            displayPrice(
+                currency,
+                result.amount
+            );
+
+        }
+
+        console.log(
+            "Kulzzy payment price loaded:",
+            result.currency,
+            result.amount
+        );
 
     }catch(error){
 
-        console.error("Price loading error:",error);
-
-        priceValue.textContent = "Unavailable";
-
-        priceNote.textContent =
-            "Please refresh the page to load the current price.";
-
-        showMessage(
-            formMessage,
-            "We could not load the payment price. Please try again."
+        console.error(
+            "Price loading error:",
+            error
         );
 
-    }
+        /*
+           Keep the confirmed fixed display price.
+           The checkout Worker remains responsible
+           for validating the actual payment amount.
+        */
 
-    updatePaymentButton();
+    }finally{
+
+        clearTimeout(timeout);
+
+        updatePaymentButton();
+
+    }
 
 }
 
@@ -1901,14 +1986,16 @@ muteButton.addEventListener("click",async()=>{
 async function initializePage(){
 
     /*
-       Load the current payment price.
+       Start loading the price immediately.
+       Do not wait for the price API before
+       handling a Bachs payment return.
     */
 
-    await loadPrice();
+    loadPrice();
 
     /*
        If Bachs has returned the caller,
-       verify the payment before registration.
+       verify the payment immediately.
     */
 
     await handlePaymentReturn();
