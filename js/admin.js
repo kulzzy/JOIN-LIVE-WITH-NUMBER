@@ -15,7 +15,8 @@ import {
 import {
   ref,
   onValue,
-  update
+  update,
+  set
 } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-database.js";
 
 function startAdmin(){
@@ -189,11 +190,9 @@ renderBookingStatus();
 
 try{
 
-await update(ref(db),{
-[BOOKING_PAUSE_PATH]:paused,
-"settings/liveCallBookingsUpdatedAt":Date.now(),
-"settings/liveCallBookingsUpdatedBy":auth.currentUser?.uid||"admin"
-});
+// Write ONLY to the authorized booking pause path.
+// Do not include timestamp or admin metadata paths here.
+await set(ref(db,BOOKING_PAUSE_PATH),paused);
 
 bookingPaused=paused;
 bookingStatusLoaded=true;
