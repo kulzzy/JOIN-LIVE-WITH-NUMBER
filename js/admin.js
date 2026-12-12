@@ -8,16 +8,16 @@
 import { auth, db } from "./firebase.js";
 
 import {
-  signInWithEmailAndPassword,
-  onAuthStateChanged,
-  signOut
+signInWithEmailAndPassword,
+onAuthStateChanged,
+signOut
 } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
 
 import {
-  ref,
-  onValue,
-  update,
-  set
+ref,
+onValue,
+update,
+set
 } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-database.js";
 
 function startAdmin(){
@@ -53,7 +53,7 @@ return;
 const BOOKING_NOTICE_PATH="settings/liveCallBookingsNotice";
 
 const DEFAULT_BOOKING_NOTICE=
-"TOO MANY CELEBRANTS, STAY ON THE QUEUE. WE WILL OPEN SOON.";
+"WE HAVE MANY CELEBRANTS CALLING. PLEASE STAY ON THE QUEUE. WE WILL RESUME SHORTLY.";
 
 let callers={};
 let generalMute=true;
@@ -134,11 +134,11 @@ return webRTC.closeWebRTC(uid);
 function escapeHTML(value){
 
 return String(value??"")
-.replace(/&/g,"&amp;")
-.replace(/</g,"&lt;")
-.replace(/>/g,"&gt;")
-.replace(/"/g,"&quot;")
-.replace(/'/g,"&#039;");
+.replace(/&/g,"&")
+.replace(/</g,"<")
+.replace(/>/g,">")
+.replace(/"/g,""")
+.replace(/'/g,"'");
 
 }
 
@@ -153,7 +153,6 @@ allowOneButton.classList.toggle("active",allowOneMode);
 }
 
 }
-
 
 // ======================================================
 // PUBLIC PAGE PUBLISH / UNPUBLISH CONTROL
@@ -173,7 +172,6 @@ bookingNoticeInput.setAttribute("readonly","readonly");
 
 }
 
-
 function updateNoticeButtons(){
 
 if(publishBookingNoticeButton){
@@ -191,7 +189,6 @@ noticeActionInProgress||!currentBookingNotice;
 }
 
 }
-
 
 function startBookingNoticeListener(){
 
@@ -252,7 +249,6 @@ showNoticeStatus(
 
 }
 
-
 async function publishBookingNotice(){
 
 if(noticeActionInProgress)return;
@@ -311,7 +307,6 @@ updateNoticeButtons();
 }
 
 }
-
 
 async function removeBookingNotice(){
 
@@ -372,7 +367,6 @@ updateNoticeButtons();
 
 }
 
-
 if(publishBookingNoticeButton){
 
 publishBookingNoticeButton.addEventListener(
@@ -382,7 +376,6 @@ publishBookingNotice
 
 }
 
-
 if(removeBookingNoticeButton){
 
 removeBookingNoticeButton.addEventListener(
@@ -391,7 +384,6 @@ removeBookingNotice
 );
 
 }
-
 
 // ======================================================
 // CALLER DISPLAY
@@ -440,25 +432,9 @@ card.className="caller-card";
 
 card.innerHTML=`
 
-<div class="caller-information">
-
-<div class="caller-icon">👤</div>
-
-<div>
-
-<div class="caller-phone">
+<div class="caller-information"><div class="caller-icon">👤</div><div><div class="caller-phone">
 ${escapeHTML(caller.phone||"Unknown caller")}
-</div>
-
-<div class="caller-status">${statusText}</div>
-
-</div>
-
-</div>
-
-<div class="caller-controls">
-
-<button
+</div><div class="caller-status">${statusText}</div></div></div><div class="caller-controls"><button
 class="allow-button"
 data-action="allow"
 data-uid="${escapeHTML(uid)}">
@@ -472,23 +448,18 @@ data-uid="${escapeHTML(uid)}">
 
 ${isMuted?"🔊 UNMUTE":"🔇 MUTE"}
 
-</button>
-
-<button
+</button><button
 class="disconnect-button"
 data-action="disconnect"
 data-uid="${escapeHTML(uid)}">
 ❌ DISCONNECT
 </button>
 
-</div>`;
-
-callersList.appendChild(card);
+</div>`;callersList.appendChild(card);
 
 });
 
 }
-
 
 function stopCallerListener(){
 
@@ -510,7 +481,6 @@ callersUnsubscribe=null;
 
 }
 
-
 function stopBookingNoticeListener(){
 
 if(typeof bookingNoticeUnsubscribe==="function"){
@@ -530,7 +500,6 @@ console.warn(error);
 bookingNoticeUnsubscribe=null;
 
 }
-
 
 function startCallerListener(){
 
@@ -595,7 +564,6 @@ callersList.innerHTML=
 
 }
 
-
 // ======================================================
 // MICROPHONE CONTROLS
 // ======================================================
@@ -612,11 +580,11 @@ const updates={};
 
 Object.keys(callers).forEach(uid=>{
 
-updates[`callers/${uid}/muted`]=true;
+updates["callers/${uid}/muted"]=true;
 
-updates[`callers/${uid}/allowedToSpeak`]=false;
+updates["callers/${uid}/allowedToSpeak"]=false;
 
-updates[`callers/${uid}/status`]="muted";
+updates["callers/${uid}/status"]="muted";
 
 });
 
@@ -683,7 +651,6 @@ showControlMessage(
 
 }
 
-
 async function allowCaller(uid){
 
 const caller=callers[uid];
@@ -718,23 +685,23 @@ Object.keys(callers).forEach(otherUid=>{
 
 if(otherUid===uid)return;
 
-updates[`callers/${otherUid}/muted`]=true;
+updates["callers/${otherUid}/muted"]=true;
 
-updates[`callers/${otherUid}/allowedToSpeak`]=false;
+updates["callers/${otherUid}/allowedToSpeak"]=false;
 
-updates[`callers/${otherUid}/status`]="muted";
+updates["callers/${otherUid}/status"]="muted";
 
 });
 
 }
 
-updates[`callers/${uid}/muted`]=false;
+updates["callers/${uid}/muted"]=false;
 
-updates[`callers/${uid}/allowedToSpeak`]=true;
+updates["callers/${uid}/allowedToSpeak"]=true;
 
-updates[`callers/${uid}/status`]="speaking";
+updates["callers/${uid}/status"]="speaking";
 
-updates[`callers/${uid}/online`]=true;
+updates["callers/${uid}/online"]=true;
 
 await update(ref(db),updates);
 
@@ -799,7 +766,6 @@ showControlMessage(
 
 }
 
-
 async function toggleMute(uid){
 
 const caller=callers[uid];
@@ -830,7 +796,7 @@ return;
 
 }
 
-await update(ref(db,`callers/${uid}`),{
+await update(ref(db,"callers/${uid}"),{
 
 muted:false,
 
@@ -886,7 +852,7 @@ showControlMessage(
 
 }else{
 
-await update(ref(db,`callers/${uid}`),{
+await update(ref(db,"callers/${uid}"),{
 
 muted:true,
 
@@ -941,12 +907,11 @@ showControlMessage(
 
 }
 
-
 async function disconnectCaller(uid){
 
 try{
 
-await update(ref(db,`callers/${uid}`),{
+await update(ref(db,"callers/${uid}"),{
 
 online:false,
 
@@ -1012,7 +977,6 @@ showControlMessage(
 }
 
 }
-
 
 // ======================================================
 // LOGIN
@@ -1116,7 +1080,6 @@ loginButton.textContent="LOGIN";
 
 });
 
-
 adminPassword.addEventListener("keydown",event=>{
 
 if(event.key==="Enter"){
@@ -1129,7 +1092,6 @@ loginButton.click();
 
 });
 
-
 if(generalMuteButton){
 
 generalMuteButton.addEventListener(
@@ -1138,7 +1100,6 @@ activateGeneralMute
 );
 
 }
-
 
 if(allowOneButton){
 
@@ -1157,7 +1118,6 @@ showControlMessage(
 });
 
 }
-
 
 callersList.addEventListener("click",async event=>{
 
@@ -1194,7 +1154,6 @@ button.disabled=false;
 }
 
 });
-
 
 // ======================================================
 // LOGOUT
@@ -1252,7 +1211,6 @@ logoutButton.disabled=false;
 });
 
 }
-
 
 // ======================================================
 // AUTH STATE
@@ -1324,7 +1282,6 @@ showLoginMessage(
 
 );
 
-
 updateControlUI();
 
 console.log(
@@ -1332,7 +1289,6 @@ console.log(
 );
 
 }
-
 
 if(document.readyState==="loading"){
 
