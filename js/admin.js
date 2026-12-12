@@ -330,12 +330,47 @@ function startAdmin() {
 
     try {
 
+      // ======================================================
+      // FIREBASE UNPUBLISH DIAGNOSTICS
+      // ======================================================
+
+      const noticeReference = ref(db, BOOKING_NOTICE_PATH);
+
+      console.group("KULZZY RADIO — UNPUBLISH DIAGNOSTICS");
+
+      console.log(
+        "Authenticated admin UID:",
+        auth.currentUser?.uid || "NO AUTHENTICATED USER"
+      );
+
+      console.log(
+        "Authenticated admin email:",
+        auth.currentUser?.email || "EMAIL NOT AVAILABLE"
+      );
+
+      console.log(
+        "Firebase database URL:",
+        db.app.options.databaseURL || "DATABASE URL NOT AVAILABLE"
+      );
+
+      console.log(
+        "Database path:",
+        BOOKING_NOTICE_PATH
+      );
+
+      console.log(
+        "Full Firebase reference:",
+        noticeReference.toString()
+      );
+
+      console.groupEnd();
+
       // Unpublish by setting active to false.
       // Keep the Firebase record instead of deleting it.
       // No booking, payment or caller settings are changed.
 
       await set(
-        ref(db, BOOKING_NOTICE_PATH),
+        noticeReference,
         {
           active: false,
           message: "",
@@ -356,9 +391,41 @@ function startAdmin() {
         "▶ Public page unpublished. Booking and payment systems were not changed."
       );
 
+      console.log(
+        "KULZZY RADIO: Public page successfully unpublished."
+      );
+
     } catch (error) {
 
-      console.error("Public page unpublishing error:", error);
+      console.error(
+        "PUBLIC PAGE UNPUBLISH FAILED:",
+        error
+      );
+
+      console.error(
+        "UNPUBLISH ERROR CODE:",
+        error.code || "NOT AVAILABLE"
+      );
+
+      console.error(
+        "UNPUBLISH ERROR MESSAGE:",
+        error.message || "Firebase update failed."
+      );
+
+      console.error(
+        "ADMIN UID AT FAILURE:",
+        auth.currentUser?.uid || "NO AUTHENTICATED USER"
+      );
+
+      console.error(
+        "DATABASE URL AT FAILURE:",
+        db.app.options.databaseURL || "NOT AVAILABLE"
+      );
+
+      console.error(
+        "DATABASE PATH AT FAILURE:",
+        BOOKING_NOTICE_PATH
+      );
 
       showNoticeStatus(
         "❌ Could not unpublish the public page: " +
