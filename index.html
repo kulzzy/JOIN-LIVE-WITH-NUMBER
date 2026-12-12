@@ -76,6 +76,97 @@ body{
     z-index:1;
 }
 
+/* BOOKING AREA */
+
+#joinArea{
+    position:relative;
+}
+
+/* SEPARATE ADMIN-PUBLISHED PUBLIC NOTICE COVER */
+
+.public-booking-cover{
+    display:none;
+    position:absolute;
+    inset:-2px;
+    z-index:20;
+    min-height:100%;
+    padding:25px 17px;
+    border:1px solid rgba(216,180,90,.65);
+    border-radius:15px;
+    background:linear-gradient(
+        155deg,
+        rgba(17,42,68,.99),
+        rgba(5,17,32,1)
+    );
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    box-shadow:0 0 35px rgba(0,0,0,.45);
+}
+
+.public-booking-cover.active{
+    display:flex;
+}
+
+.public-notice-content{
+    width:100%;
+    max-width:340px;
+}
+
+.public-notice-icon{
+    width:76px;
+    height:76px;
+    margin:0 auto 22px;
+    border:1px solid rgba(216,180,90,.6);
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:rgba(216,180,90,.09);
+    color:var(--gold2);
+    font-size:35px;
+    box-shadow:0 0 28px rgba(216,180,90,.12);
+}
+
+.public-notice-title{
+    color:var(--gold2);
+    font-size:20px;
+    font-weight:900;
+    line-height:1.6;
+    letter-spacing:.5px;
+}
+
+.public-notice-divider{
+    width:75px;
+    height:2px;
+    margin:20px auto;
+    background:linear-gradient(
+        90deg,
+        transparent,
+        var(--gold2),
+        transparent
+    );
+}
+
+.public-notice-description{
+    color:#c1ccda;
+    font-size:13px;
+    line-height:1.8;
+}
+
+.public-notice-status{
+    display:inline-block;
+    margin-top:22px;
+    padding:9px 15px;
+    border:1px solid rgba(216,180,90,.3);
+    border-radius:30px;
+    background:rgba(216,180,90,.07);
+    color:var(--gold2);
+    font-size:10px;
+    font-weight:bold;
+    letter-spacing:1.2px;
+}
+
 .field-label{
     display:block;
     color:var(--gold2);
@@ -151,7 +242,7 @@ body{
     margin-top:6px;
 }
 
-/* GLOBAL BOOKING PAUSE NOTICE */
+/* EXISTING GLOBAL BOOKING PAUSE NOTICE */
 
 .booking-notice{
     display:none;
@@ -343,7 +434,41 @@ body{
 
 <div id="joinArea">
 
-<!-- GLOBAL BOOKING STATUS -->
+<!-- ADMIN-PUBLISHED PUBLIC NOTICE COVER -->
+<div
+    id="publicBookingCover"
+    class="public-booking-cover"
+    role="alert"
+    aria-live="assertive"
+    aria-hidden="true">
+
+    <div class="public-notice-content">
+
+        <div class="public-notice-icon">📢</div>
+
+        <div class="public-notice-title">
+            TOO MANY CELEBRANTS,<br>
+            STAY ON THE QUEUE.<br>
+            WE WILL OPEN SOON.
+        </div>
+
+        <div class="public-notice-divider"></div>
+
+        <div class="public-notice-description">
+            Thank you for choosing Kulzzy Radio.
+            We are attending to our celebrations and will reopen bookings soon.
+            Please stay tuned.
+        </div>
+
+        <div class="public-notice-status">
+            BOOKING TEMPORARILY UNAVAILABLE
+        </div>
+
+    </div>
+
+</div>
+
+<!-- EXISTING GLOBAL BOOKING STATUS -->
 <div
     id="bookingPausedNotice"
     class="booking-notice"
@@ -507,6 +632,7 @@ SELECT YOUR COUNTRY
 <option value="+692">🇲🇭 Marshall Islands (+692)</option>
 <option value="+680">🇵🇼 Palau (+680)</option>
 </select>
+
 <label class="field-label" for="phoneNumber">
 YOUR PHONE NUMBER
 </label>
@@ -698,6 +824,9 @@ const liveDescription = document.getElementById("liveDescription");
 const bookingPausedNotice =
     document.getElementById("bookingPausedNotice");
 
+const publicBookingCover =
+    document.getElementById("publicBookingCover");
+
 
 /* =========================================
    STATE
@@ -736,25 +865,28 @@ let paymentChecking = false;
 let priceReady = false;
 let priceRequestNumber = 0;
 
-
 /* GLOBAL BOOKING STATUS */
 
 const BOOKING_PAUSE_PATH =
     "settings/liveCallBookingsPaused";
 
-const BOOKING_NOTICE_PATH =
-    "settings/liveCallBookingsNotice";
-
-const DEFAULT_BOOKING_NOTICE =
-    "TOO MANY CELEBRANTS, STAY ON THE QUEUE. WE WILL OPEN SOON.";
-
 let bookingPaused = false;
 let bookingStatusLoaded = false;
 let bookingStatusError = "";
 let bookingListener = null;
-let bookingNoticeListener = null;
-let bookingNoticeText = "";
 let bookingRetryTimer = null;
+
+/* SEPARATE PUBLIC BOOKING NOTICE */
+
+const BOOKING_NOTICE_PATH =
+    "settings/liveCallBookingsNotice";
+
+const DEFAULT_PUBLIC_NOTICE =
+    "TOO MANY CELEBRANTS, STAY ON THE QUEUE. WE WILL OPEN SOON.";
+
+let publicBookingNoticeActive = false;
+let publicNoticeListener = null;
+let publicNoticeRetryTimer = null;
 
 
 /* =========================================
@@ -777,6 +909,139 @@ function hideMessage(element){
 
 
 /* =========================================
+   PUBLIC BOOKING NOTICE COVER
+========================================= */
+
+function renderPublicBookingNotice(){
+
+    if(!publicBookingCover) return;
+
+    if(publicBookingNoticeActive){
+
+        publicBookingCover.classList.add("active");
+
+        publicBookingCover.setAttribute(
+            "aria-hidden",
+            "false"
+        );
+
+        // Prevent interaction with the booking form underneath.
+        callNowButton.disabled = true;
+
+    }else{
+
+        publicBookingCover.classList.remove("active");
+
+        publicBookingCover.setAttribute(
+            "aria-hidden",
+            "true"
+        );
+
+        // The normal booking availability function
+        // decides whether payment can be started.
+        updatePaymentButton();
+
+    }
+
+}
+
+
+function startPublicBookingNoticeListener(){
+
+    if(
+        !db ||
+        !ref ||
+        !onValue ||
+        publicNoticeListener
+    ){
+
+        return;
+
+    }
+
+    publicNoticeListener = onValue(
+
+        ref(db,BOOKING_NOTICE_PATH),
+
+        snapshot=>{
+
+            const value = snapshot.val();
+
+            /*
+               Admin publishes the fixed notice as a string.
+               Also accept the object format for compatibility.
+            */
+
+            if(typeof value === "string"){
+
+                publicBookingNoticeActive =
+                    value.trim().length > 0;
+
+            }else if(value && typeof value === "object"){
+
+                publicBookingNoticeActive =
+                    value.active === true ||
+                    String(value.message || "").trim().length > 0;
+
+            }else{
+
+                publicBookingNoticeActive = false;
+
+            }
+
+            renderPublicBookingNotice();
+
+            console.log(
+                publicBookingNoticeActive
+                    ? "Kulzzy public booking notice is active."
+                    : "Kulzzy public booking notice is inactive."
+            );
+
+        },
+
+        error=>{
+
+            console.error(
+                "Public booking notice listener error:",
+                error
+            );
+
+            if(typeof publicNoticeListener === "function"){
+
+                publicNoticeListener();
+
+            }
+
+            publicNoticeListener = null;
+
+            // Fail closed: if the notice status cannot be
+            // confirmed, do not allow new payment requests.
+            publicBookingNoticeActive = true;
+
+            renderPublicBookingNotice();
+
+            if(publicNoticeRetryTimer){
+
+                clearTimeout(publicNoticeRetryTimer);
+
+            }
+
+            publicNoticeRetryTimer = setTimeout(()=>{
+
+                publicNoticeRetryTimer = null;
+
+                startPublicBookingNoticeListener();
+
+            },5000);
+
+        }
+
+    );
+
+}
+
+
+/* =========================================
    GLOBAL BOOKING AVAILABILITY
 ========================================= */
 
@@ -794,20 +1059,12 @@ function renderBookingAvailability(){
 
     }else if(bookingPaused){
 
-        const notice = bookingNoticeText || DEFAULT_BOOKING_NOTICE;
-
         bookingPausedNotice.style.display = "block";
 
         bookingPausedNotice.innerHTML =
             "<strong>⏸ LIVE CALL BOOKINGS ARE TEMPORARILY PAUSED</strong>" +
-            "<div class=\"booking-notice-message\"></div>";
-
-        const messageElement =
-            bookingPausedNotice.querySelector(".booking-notice-message");
-
-        if(messageElement){
-            messageElement.textContent = notice;
-        }
+            "We are currently attending to existing requests. " +
+            "Please check back later. Thank you for your patience.";
 
     }else{
 
@@ -894,38 +1151,6 @@ function startBookingAvailabilityListener(){
         }
     );
 
-    /* LISTEN FOR THE ADMIN'S CUSTOM PUBLIC NOTICE */
-
-    if(!bookingNoticeListener){
-
-        bookingNoticeListener = onValue(
-            ref(db,BOOKING_NOTICE_PATH),
-
-            snapshot=>{
-
-                const value = snapshot.val();
-
-                bookingNoticeText =
-                    typeof value === "string"
-                        ? value.trim()
-                        : "";
-
-                renderBookingAvailability();
-
-            },
-
-            error=>{
-
-                console.error(
-                    "Booking notice listener error:",
-                    error
-                );
-
-            }
-        );
-
-    }
-
 }
 
 
@@ -966,6 +1191,7 @@ function updatePaymentButton(){
         !priceReady ||
         !bookingStatusLoaded ||
         bookingPaused ||
+        publicBookingNoticeActive ||
         submitting ||
         paymentChecking;
 
@@ -978,6 +1204,11 @@ function updatePaymentButton(){
 
         callNowButton.textContent =
             "VERIFYING PAYMENT...";
+
+    }else if(publicBookingNoticeActive){
+
+        callNowButton.textContent =
+            "NOTICE PUBLISHED";
 
     }else if(!bookingStatusLoaded){
 
@@ -1057,7 +1288,9 @@ function makeCallerId(phone){
     return "caller_" + phone.replace(/\D/g,"");
 
 }
-    /* =========================================
+
+
+/* =========================================
    PRICE DISPLAY
 ========================================= */
 
@@ -1318,7 +1551,11 @@ async function initializeFirebase(){
 
             }
 
+            // Existing global pause listener.
             startBookingAvailabilityListener();
+
+            // Separate admin-published public notice listener.
+            startPublicBookingNoticeListener();
 
             console.log("Firebase initialized.");
 
@@ -1355,6 +1592,19 @@ async function initializeFirebase(){
 async function startPayment(){
 
     if(submitting || paymentChecking){
+
+        return;
+
+    }
+
+    if(publicBookingNoticeActive){
+
+        renderPublicBookingNotice();
+
+        showMessage(
+            formMessage,
+            DEFAULT_PUBLIC_NOTICE
+        );
 
         return;
 
@@ -1419,9 +1669,15 @@ async function startPayment(){
         }
 
         /*
-           Check the latest booking status again
+           Check the latest notice and booking status
            immediately before creating checkout.
         */
+
+        if(publicBookingNoticeActive){
+
+            throw new Error(DEFAULT_PUBLIC_NOTICE);
+
+        }
 
         if(!bookingStatusLoaded || bookingPaused){
 
@@ -1981,7 +2237,9 @@ async function handlePaymentReturn(){
     }
 
 }
-    /* =========================================
+
+
+/* =========================================
    LOAD WEBRTC WHEN REQUIRED
 ========================================= */
 
@@ -2382,11 +2640,14 @@ async function initializePage(){
 
     renderBookingAvailability();
 
+    renderPublicBookingNotice();
+
     loadPrice();
 
     /*
-       Firebase and booking availability initialize
-       independently from the payment-return process.
+       Firebase initializes both independent listeners:
+       1. Existing global pause/resume setting.
+       2. Separate admin-published public notice.
     */
 
     initializeFirebase().then(ready=>{
@@ -2412,7 +2673,8 @@ async function initializePage(){
     /*
        Already-paid customers can still complete
        payment verification and caller registration,
-       even when new bookings are paused.
+       even when new bookings are paused or covered
+       by the separate public notice.
     */
 
     await handlePaymentReturn();
@@ -2434,11 +2696,11 @@ window.addEventListener("beforeunload",()=>{
 
     }
 
-    if(typeof bookingNoticeListener === "function"){
+    if(typeof publicNoticeListener === "function"){
 
-        bookingNoticeListener();
+        publicNoticeListener();
 
-        bookingNoticeListener = null;
+        publicNoticeListener = null;
 
     }
 
@@ -2447,6 +2709,14 @@ window.addEventListener("beforeunload",()=>{
         clearTimeout(bookingRetryTimer);
 
         bookingRetryTimer = null;
+
+    }
+
+    if(publicNoticeRetryTimer){
+
+        clearTimeout(publicNoticeRetryTimer);
+
+        publicNoticeRetryTimer = null;
 
     }
 
