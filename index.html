@@ -507,7 +507,6 @@ SELECT YOUR COUNTRY
 <option value="+692">🇲🇭 Marshall Islands (+692)</option>
 <option value="+680">🇵🇼 Palau (+680)</option>
 </select>
-
 <label class="field-label" for="phoneNumber">
 YOUR PHONE NUMBER
 </label>
@@ -737,15 +736,24 @@ let paymentChecking = false;
 let priceReady = false;
 let priceRequestNumber = 0;
 
+
 /* GLOBAL BOOKING STATUS */
 
 const BOOKING_PAUSE_PATH =
     "settings/liveCallBookingsPaused";
 
+const BOOKING_NOTICE_PATH =
+    "settings/liveCallBookingsNotice";
+
+const DEFAULT_BOOKING_NOTICE =
+    "TOO MANY CELEBRANTS, STAY ON THE QUEUE. WE WILL OPEN SOON.";
+
 let bookingPaused = false;
 let bookingStatusLoaded = false;
 let bookingStatusError = "";
 let bookingListener = null;
+let bookingNoticeListener = null;
+let bookingNoticeText = "";
 let bookingRetryTimer = null;
 
 
@@ -786,12 +794,20 @@ function renderBookingAvailability(){
 
     }else if(bookingPaused){
 
+        const notice = bookingNoticeText || DEFAULT_BOOKING_NOTICE;
+
         bookingPausedNotice.style.display = "block";
 
         bookingPausedNotice.innerHTML =
             "<strong>⏸ LIVE CALL BOOKINGS ARE TEMPORARILY PAUSED</strong>" +
-            "We are currently attending to existing requests. " +
-            "Please check back later. Thank you for your patience.";
+            "<div class=\"booking-notice-message\"></div>";
+
+        const messageElement =
+            bookingPausedNotice.querySelector(".booking-notice-message");
+
+        if(messageElement){
+            messageElement.textContent = notice;
+        }
 
     }else{
 
@@ -877,6 +893,38 @@ function startBookingAvailabilityListener(){
 
         }
     );
+
+    /* LISTEN FOR THE ADMIN'S CUSTOM PUBLIC NOTICE */
+
+    if(!bookingNoticeListener){
+
+        bookingNoticeListener = onValue(
+            ref(db,BOOKING_NOTICE_PATH),
+
+            snapshot=>{
+
+                const value = snapshot.val();
+
+                bookingNoticeText =
+                    typeof value === "string"
+                        ? value.trim()
+                        : "";
+
+                renderBookingAvailability();
+
+            },
+
+            error=>{
+
+                console.error(
+                    "Booking notice listener error:",
+                    error
+                );
+
+            }
+        );
+
+    }
 
 }
 
@@ -1009,9 +1057,7 @@ function makeCallerId(phone){
     return "caller_" + phone.replace(/\D/g,"");
 
 }
-
-
-/* =========================================
+    /* =========================================
    PRICE DISPLAY
 ========================================= */
 
@@ -1935,9 +1981,7 @@ async function handlePaymentReturn(){
     }
 
 }
-
-
-/* =========================================
+    /* =========================================
    LOAD WEBRTC WHEN REQUIRED
 ========================================= */
 
@@ -2387,6 +2431,14 @@ window.addEventListener("beforeunload",()=>{
         bookingListener();
 
         bookingListener = null;
+
+    }
+
+    if(typeof bookingNoticeListener === "function"){
+
+        bookingNoticeListener();
+
+        bookingNoticeListener = null;
 
     }
 
