@@ -76,13 +76,11 @@ body{
     z-index:1;
 }
 
-/* BOOKING AREA */
-
 #joinArea{
     position:relative;
 }
 
-/* SEPARATE ADMIN-PUBLISHED PUBLIC NOTICE COVER */
+/* ADMIN-PUBLISHED PUBLIC NOTICE COVER */
 
 .public-booking-cover{
     display:none;
@@ -240,29 +238,6 @@ body{
     color:#aebdce;
     font-size:11px;
     margin-top:6px;
-}
-
-/* EXISTING GLOBAL BOOKING PAUSE NOTICE */
-
-.booking-notice{
-    display:none;
-    margin:0 0 15px;
-    padding:15px 13px;
-    border:1px solid rgba(255,98,98,.55);
-    border-radius:12px;
-    background:rgba(255,70,70,.10);
-    color:#ffe0e0;
-    text-align:center;
-    font-size:13px;
-    line-height:1.6;
-}
-
-.booking-notice strong{
-    display:block;
-    color:#ffb6b6;
-    font-size:15px;
-    margin-bottom:5px;
-    letter-spacing:.5px;
 }
 
 .call-button{
@@ -440,7 +415,7 @@ body{
     class="public-booking-cover"
     role="alert"
     aria-live="assertive"
-    aria-hidden="true">
+    aria-hidden="false">
 
     <div class="public-notice-content">
 
@@ -466,14 +441,6 @@ body{
 
     </div>
 
-</div>
-
-<!-- EXISTING GLOBAL BOOKING STATUS -->
-<div
-    id="bookingPausedNotice"
-    class="booking-notice"
-    role="status"
-    aria-live="polite">
 </div>
 
 <label class="field-label" for="countryCode">
@@ -821,9 +788,6 @@ const livePhone = document.getElementById("livePhone");
 const liveTitle = document.getElementById("liveTitle");
 const liveDescription = document.getElementById("liveDescription");
 
-const bookingPausedNotice =
-    document.getElementById("bookingPausedNotice");
-
 const publicBookingCover =
     document.getElementById("publicBookingCover");
 
@@ -837,6 +801,7 @@ let db = null;
 
 let firebaseReady = false;
 let firebaseStarting = null;
+let firebaseRetryTimer = null;
 
 let ref = null;
 let update = null;
@@ -865,18 +830,9 @@ let paymentChecking = false;
 let priceReady = false;
 let priceRequestNumber = 0;
 
-/* GLOBAL BOOKING STATUS */
-
-const BOOKING_PAUSE_PATH =
-    "settings/liveCallBookingsPaused";
-
-let bookingPaused = false;
-let bookingStatusLoaded = false;
-let bookingStatusError = "";
-let bookingListener = null;
-let bookingRetryTimer = null;
-
-/* SEPARATE PUBLIC BOOKING NOTICE */
+/* =========================================
+   ADMIN-PUBLISHED PUBLIC BOOKING NOTICE
+========================================= */
 
 const BOOKING_NOTICE_PATH =
     "settings/liveCallBookingsNotice";
@@ -884,7 +840,13 @@ const BOOKING_NOTICE_PATH =
 const DEFAULT_PUBLIC_NOTICE =
     "WE HAVE MANY CELEBRANTS CALLING. PLEASE STAY ON THE QUEUE. WE WILL RESUME SHORTLY.";
 
-let publicBookingNoticeActive = false;
+/*
+   Start closed until Firebase confirms the current
+   admin notice status. This prevents new payments
+   from slipping through while the notice is loading.
+*/
+
+let publicBookingNoticeActive = true;
 let publicNoticeListener = null;
 let publicNoticeRetryTimer = null;
 
@@ -925,7 +887,6 @@ function renderPublicBookingNotice(){
             "false"
         );
 
-        // Prevent interaction with the booking form underneath.
         callNowButton.disabled = true;
 
     }else{
@@ -937,8 +898,6 @@ function renderPublicBookingNotice(){
             "true"
         );
 
-        // The normal booking availability function
-        // decides whether payment can be started.
         updatePaymentButton();
 
     }
@@ -968,8 +927,9 @@ function startPublicBookingNoticeListener(){
             const value = snapshot.val();
 
             /*
-               Admin publishes the fixed notice as a string.
-               Also accept the object format for compatibility.
+               Accept both the string format and
+               the admin object format:
+               {active:true,message:"..."}
             */
 
             if(typeof value === "string"){
@@ -1014,8 +974,7 @@ function startPublicBookingNoticeListener(){
 
             publicNoticeListener = null;
 
-            // Fail closed: if the notice status cannot be
-            // confirmed, do not allow new payment requests.
+            // Fail closed if notice status cannot be confirmed.
             publicBookingNoticeActive = true;
 
             renderPublicBookingNotice();
@@ -1036,119 +995,6 @@ function startPublicBookingNoticeListener(){
 
         }
 
-    );
-
-}
-
-
-/* =========================================
-   GLOBAL BOOKING AVAILABILITY
-========================================= */
-
-function renderBookingAvailability(){
-
-    if(!bookingPausedNotice) return;
-
-    if(!bookingStatusLoaded){
-
-        bookingPausedNotice.style.display = "block";
-
-        bookingPausedNotice.innerHTML =
-            "<strong>CHECKING BOOKING AVAILABILITY...</strong>" +
-            "Please wait while we check whether live-call bookings are open.";
-
-    }else if(bookingPaused){
-
-        bookingPausedNotice.style.display = "block";
-
-        bookingPausedNotice.innerHTML =
-            "<strong>⏸ LIVE CALL BOOKINGS ARE TEMPORARILY PAUSED</strong>" +
-            "We are currently attending to existing requests. " +
-            "Please check back later. Thank you for your patience.";
-
-    }else{
-
-        bookingPausedNotice.style.display = "none";
-        bookingPausedNotice.textContent = "";
-
-    }
-
-    updatePaymentButton();
-
-}
-
-
-function startBookingAvailabilityListener(){
-
-    if(
-        !db ||
-        !ref ||
-        !onValue ||
-        bookingListener
-    ){
-
-        return;
-
-    }
-
-    bookingStatusLoaded = false;
-    bookingStatusError = "";
-
-    renderBookingAvailability();
-
-    bookingListener = onValue(
-        ref(db,BOOKING_PAUSE_PATH),
-
-        snapshot=>{
-
-            bookingPaused = snapshot.val() === true;
-
-            bookingStatusLoaded = true;
-            bookingStatusError = "";
-
-            renderBookingAvailability();
-
-            console.log(
-                bookingPaused
-                    ? "Kulzzy live-call bookings are paused."
-                    : "Kulzzy live-call bookings are open."
-            );
-
-        },
-
-        error=>{
-
-            console.error(
-                "Global booking status listener error:",
-                error
-            );
-
-            if(typeof bookingListener === "function"){
-                bookingListener();
-            }
-
-            bookingListener = null;
-
-            bookingStatusLoaded = false;
-
-            bookingStatusError =
-                error.message || "Firebase status could not be read.";
-
-            renderBookingAvailability();
-
-            if(bookingRetryTimer){
-                clearTimeout(bookingRetryTimer);
-            }
-
-            bookingRetryTimer = setTimeout(()=>{
-
-                bookingRetryTimer = null;
-
-                startBookingAvailabilityListener();
-
-            },5000);
-
-        }
     );
 
 }
@@ -1189,8 +1035,6 @@ function updatePaymentButton(){
 
     callNowButton.disabled =
         !priceReady ||
-        !bookingStatusLoaded ||
-        bookingPaused ||
         publicBookingNoticeActive ||
         submitting ||
         paymentChecking;
@@ -1209,16 +1053,6 @@ function updatePaymentButton(){
 
         callNowButton.textContent =
             "NOTICE PUBLISHED";
-
-    }else if(!bookingStatusLoaded){
-
-        callNowButton.textContent =
-            "CHECKING BOOKINGS...";
-
-    }else if(bookingPaused){
-
-        callNowButton.textContent =
-            "BOOKINGS TEMPORARILY PAUSED";
 
     }else if(!priceReady){
 
@@ -1551,10 +1385,11 @@ async function initializeFirebase(){
 
             }
 
-            // Existing global pause listener.
-            startBookingAvailabilityListener();
+            /*
+               ONLY the admin-published public notice
+               controls whether new bookings are open.
+            */
 
-            // Separate admin-published public notice listener.
             startPublicBookingNoticeListener();
 
             console.log("Firebase initialized.");
@@ -1610,30 +1445,6 @@ async function startPayment(){
 
     }
 
-    if(!bookingStatusLoaded){
-
-        showMessage(
-            formMessage,
-            "We are checking whether live-call bookings are open. Please try again shortly."
-        );
-
-        return;
-
-    }
-
-    if(bookingPaused){
-
-        renderBookingAvailability();
-
-        showMessage(
-            formMessage,
-            "Live-call bookings are temporarily paused. Please check back later."
-        );
-
-        return;
-
-    }
-
     if(!priceReady){
 
         showMessage(
@@ -1669,23 +1480,13 @@ async function startPayment(){
         }
 
         /*
-           Check the latest notice and booking status
+           Check the latest public notice state
            immediately before creating checkout.
         */
 
         if(publicBookingNoticeActive){
 
             throw new Error(DEFAULT_PUBLIC_NOTICE);
-
-        }
-
-        if(!bookingStatusLoaded || bookingPaused){
-
-            throw new Error(
-                bookingPaused
-                    ? "Live-call bookings are temporarily paused. Please check back later."
-                    : "Booking availability could not be confirmed. Please try again shortly."
-            );
 
         }
 
@@ -1941,7 +1742,7 @@ async function verifyPayment(reference,token){
 
 /* =========================================
    REGISTER CALLER
-   EXISTING PAID CUSTOMERS ARE NOT BLOCKED
+   ALREADY-PAID CUSTOMERS ARE NOT BLOCKED
 ========================================= */
 
 async function registerCaller(paidPhone){
@@ -2638,29 +2439,30 @@ async function initializePage(){
 
     updatePaymentButton();
 
-    renderBookingAvailability();
-
     renderPublicBookingNotice();
 
     loadPrice();
 
     /*
-       Firebase initializes both independent listeners:
-       1. Existing global pause/resume setting.
-       2. Separate admin-published public notice.
+       Initialize Firebase and listen only to:
+       settings/liveCallBookingsNotice
+
+       No global booking pause/resume listener remains.
     */
 
     initializeFirebase().then(ready=>{
 
-        if(!ready && !bookingStatusLoaded){
+        if(!ready){
 
-            if(bookingRetryTimer){
-                clearTimeout(bookingRetryTimer);
+            if(firebaseRetryTimer){
+
+                clearTimeout(firebaseRetryTimer);
+
             }
 
-            bookingRetryTimer = setTimeout(()=>{
+            firebaseRetryTimer = setTimeout(()=>{
 
-                bookingRetryTimer = null;
+                firebaseRetryTimer = null;
 
                 initializeFirebase();
 
@@ -2673,8 +2475,7 @@ async function initializePage(){
     /*
        Already-paid customers can still complete
        payment verification and caller registration,
-       even when new bookings are paused or covered
-       by the separate public notice.
+       even when the public notice is active.
     */
 
     await handlePaymentReturn();
@@ -2688,14 +2489,6 @@ async function initializePage(){
 
 window.addEventListener("beforeunload",()=>{
 
-    if(typeof bookingListener === "function"){
-
-        bookingListener();
-
-        bookingListener = null;
-
-    }
-
     if(typeof publicNoticeListener === "function"){
 
         publicNoticeListener();
@@ -2704,19 +2497,19 @@ window.addEventListener("beforeunload",()=>{
 
     }
 
-    if(bookingRetryTimer){
-
-        clearTimeout(bookingRetryTimer);
-
-        bookingRetryTimer = null;
-
-    }
-
     if(publicNoticeRetryTimer){
 
         clearTimeout(publicNoticeRetryTimer);
 
         publicNoticeRetryTimer = null;
+
+    }
+
+    if(firebaseRetryTimer){
+
+        clearTimeout(firebaseRetryTimer);
+
+        firebaseRetryTimer = null;
 
     }
 
