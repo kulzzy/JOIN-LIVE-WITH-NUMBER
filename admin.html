@@ -60,6 +60,97 @@ cursor:pointer;
 .booking-button:disabled{opacity:.5;cursor:wait}
 .pause-button{background:#c90000;color:#fff}
 .resume-button{background:#168b45;color:#fff}
+
+/* PUBLIC BOOKING NOTICE EDITOR */
+.notice-box{
+background:#071936;
+border:1px solid #38547d;
+border-radius:13px;
+padding:16px;
+margin-top:16px;
+}
+.notice-heading{
+font-size:15px;
+font-weight:900;
+margin-bottom:8px;
+color:#ffd21c;
+}
+.notice-description{
+font-size:12px;
+line-height:1.6;
+color:#aebed5;
+margin-bottom:13px;
+}
+.notice-label{
+display:block;
+font-size:13px;
+font-weight:bold;
+margin-bottom:8px;
+}
+.notice-textarea{
+width:100%;
+min-height:115px;
+resize:vertical;
+padding:13px;
+border-radius:10px;
+border:1px solid #38547d;
+background:#0b2144;
+color:#fff;
+font-family:Arial,Helvetica,sans-serif;
+font-size:14px;
+line-height:1.6;
+outline:none;
+}
+.notice-textarea:focus{
+border-color:#ffd21c;
+}
+.notice-buttons{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px;
+margin-top:12px;
+}
+.notice-button{
+min-height:52px;
+border:0;
+border-radius:10px;
+padding:12px;
+font-size:12px;
+font-weight:900;
+cursor:pointer;
+}
+.notice-button:disabled{
+opacity:.5;
+cursor:wait;
+}
+.publish-notice-button{
+background:#ffd21c;
+color:#06152f;
+}
+.remove-notice-button{
+background:#a90000;
+color:#fff;
+}
+.notice-status{
+margin-top:12px;
+padding:11px;
+border-radius:9px;
+background:#0b2144;
+border:1px solid #38547d;
+font-size:12px;
+line-height:1.6;
+color:#c8d3e5;
+overflow-wrap:anywhere;
+}
+.notice-status.success{
+border-color:#168b45;
+color:#b9ffcf;
+}
+.notice-status.error{
+border-color:#d90000;
+color:#ffd0d0;
+}
+
 .message{background:#071936;border:1px solid #38547d;border-radius:12px;padding:13px;font-size:13px;color:#c8d3e5;margin-bottom:18px}
 .callers-box{background:#0b2144;border-radius:16px;padding:18px}
 .callers-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
@@ -78,10 +169,11 @@ cursor:pointer;
 .disconnect-button{background:#a90000;color:#fff}
 .empty-callers{text-align:center;padding:35px 15px;color:#8295b2;font-size:14px}
 .error-message{color:#ff8d8d;font-size:13px;margin-top:12px;text-align:center;overflow-wrap:anywhere}
+
 @media(max-width:600px){
 body{padding:12px}
 .login-box{margin:45px auto;padding:25px 18px}
-.control-buttons,.booking-buttons{grid-template-columns:1fr}
+.control-buttons,.booking-buttons,.notice-buttons{grid-template-columns:1fr}
 .caller-controls{grid-template-columns:1fr}
 .top-bar{align-items:flex-start}
 .top-title h1{font-size:19px}
@@ -139,6 +231,57 @@ Please wait while the global booking status loads.
 <button type="button" class="booking-button resume-button" id="resumeBookingsButton">
 ▶ RESUME BOOKINGS
 </button>
+</div>
+
+<!-- PUBLIC BOOKING NOTICE -->
+<div class="notice-box">
+
+<div class="notice-heading">
+📢 PUBLIC BOOKING NOTICE
+</div>
+
+<p class="notice-description">
+Write a message that visitors will see on the public Live Call booking page.
+Publishing the notice will pause new bookings. Customers who have already paid can still complete their registration.
+</p>
+
+<label class="notice-label" for="bookingNoticeInput">
+NOTICE MESSAGE
+</label>
+
+<textarea
+id="bookingNoticeInput"
+class="notice-textarea"
+maxlength="500"
+placeholder="TOO MANY CELEBRANTS, STAY ON THE QUEUE. WE WILL OPEN SOON."
+></textarea>
+
+<div class="notice-buttons">
+
+<button
+type="button"
+class="notice-button publish-notice-button"
+id="publishBookingNoticeButton">
+📢 PUBLISH NOTICE & PAUSE BOOKINGS
+</button>
+
+<button
+type="button"
+class="notice-button remove-notice-button"
+id="removeBookingNoticeButton">
+✖ REMOVE NOTICE & REOPEN BOOKINGS
+</button>
+
+</div>
+
+<div
+class="notice-status"
+id="bookingNoticeAdminStatus"
+role="status"
+aria-live="polite">
+No notice update has been made yet.
+</div>
+
 </div>
 </div>
 
