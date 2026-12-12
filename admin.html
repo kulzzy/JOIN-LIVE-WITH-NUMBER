@@ -31,52 +31,24 @@ body{min-height:100vh;background:#06152f;color:#fff;font-family:Arial,Helvetica,
 .allow-one{background:#ffd21c;color:#06152f}
 .control-button.active{outline:3px solid #fff;outline-offset:2px}
 
-.booking-status{
-background:#071936;
-border:1px solid #38547d;
-border-radius:12px;
-padding:15px;
-margin-bottom:13px;
-font-size:14px;
-line-height:1.6;
-}
-.booking-status strong{display:block;font-size:16px;margin-bottom:5px}
-.booking-status.open{border-color:#168b45;color:#b9ffcf}
-.booking-status.paused{border-color:#d90000;color:#ffd0d0}
-.booking-status.checking{border-color:#d8b45a;color:#ffe8a6}
-.booking-buttons{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.booking-button{
-min-height:58px;
-border:0;
-border-radius:11px;
-padding:12px;
-font-weight:900;
-font-size:13px;
-cursor:pointer;
-}
-.booking-button:disabled{opacity:.5;cursor:wait}
-.pause-button{background:#c90000;color:#fff}
-.resume-button{background:#168b45;color:#fff}
-
-/* PUBLIC BOOKING NOTICE EDITOR */
+/* PUBLIC PAGE PUBLISHING */
 .notice-box{
 background:#071936;
 border:1px solid #38547d;
 border-radius:13px;
-padding:16px;
-margin-top:16px;
+padding:18px;
 }
 .notice-heading{
-font-size:15px;
+font-size:17px;
 font-weight:900;
-margin-bottom:8px;
+margin-bottom:10px;
 color:#ffd21c;
 }
 .notice-description{
-font-size:12px;
-line-height:1.6;
+font-size:13px;
+line-height:1.7;
 color:#aebed5;
-margin-bottom:13px;
+margin-bottom:16px;
 }
 .notice-label{
 display:block;
@@ -86,7 +58,7 @@ margin-bottom:8px;
 }
 .notice-textarea{
 width:100%;
-min-height:115px;
+min-height:105px;
 resize:vertical;
 padding:13px;
 border-radius:10px;
@@ -98,39 +70,27 @@ font-size:14px;
 line-height:1.6;
 outline:none;
 }
-.notice-textarea:focus{
-border-color:#ffd21c;
-}
 .notice-buttons{
 display:grid;
 grid-template-columns:1fr 1fr;
 gap:10px;
-margin-top:12px;
+margin-top:13px;
 }
 .notice-button{
-min-height:52px;
+min-height:55px;
 border:0;
 border-radius:10px;
 padding:12px;
-font-size:12px;
+font-size:13px;
 font-weight:900;
 cursor:pointer;
 }
-.notice-button:disabled{
-opacity:.5;
-cursor:wait;
-}
-.publish-notice-button{
-background:#ffd21c;
-color:#06152f;
-}
-.remove-notice-button{
-background:#a90000;
-color:#fff;
-}
+.notice-button:disabled{opacity:.5;cursor:wait}
+.publish-notice-button{background:#ffd21c;color:#06152f}
+.remove-notice-button{background:#a90000;color:#fff}
 .notice-status{
-margin-top:12px;
-padding:11px;
+margin-top:13px;
+padding:12px;
 border-radius:9px;
 background:#0b2144;
 border:1px solid #38547d;
@@ -139,14 +99,8 @@ line-height:1.6;
 color:#c8d3e5;
 overflow-wrap:anywhere;
 }
-.notice-status.success{
-border-color:#168b45;
-color:#b9ffcf;
-}
-.notice-status.error{
-border-color:#d90000;
-color:#ffd0d0;
-}
+.notice-status.success{border-color:#168b45;color:#b9ffcf}
+.notice-status.error{border-color:#d90000;color:#ffd0d0}
 
 .message{background:#071936;border:1px solid #38547d;border-radius:12px;padding:13px;font-size:13px;color:#c8d3e5;margin-bottom:18px}
 .callers-box{background:#0b2144;border-radius:16px;padding:18px}
@@ -170,7 +124,7 @@ color:#ffd0d0;
 @media(max-width:600px){
 body{padding:12px}
 .login-box{margin:45px auto;padding:25px 18px}
-.control-buttons,.booking-buttons,.notice-buttons{grid-template-columns:1fr}
+.control-buttons,.notice-buttons{grid-template-columns:1fr}
 .caller-controls{grid-template-columns:1fr}
 .top-bar{align-items:flex-start}
 .top-title h1{font-size:19px}
@@ -195,39 +149,28 @@ body{padding:12px}
 <p>Kulzzy Radio Network</p>
 </div>
 <button type="button" class="logout-button" id="logoutButton">LOGOUT</button>
-</div><!-- GLOBAL BOOKING CONTROL --><div class="control-box">
-<div class="control-title">🌍 GLOBAL LIVE CALL BOOKING CONTROL</div><div id="bookingStatus" class="booking-status checking">
-<strong>CHECKING BOOKING STATUS...</strong>
-Please wait while the global booking status loads.
-</div><div class="booking-buttons">
-<button type="button" class="booking-button pause-button" id="pauseBookingsButton">
-⏸ PAUSE BOOKINGS
-</button><button type="button" class="booking-button resume-button" id="resumeBookingsButton">
-▶ RESUME BOOKINGS
-</button>
-</div><!-- SEPARATE PUBLIC BOOKING NOTICE --><div class="notice-box"><div class="notice-heading">
-📢 PUBLIC BOOKING NOTICE COVER
+</div><!-- PUBLIC PAGE PUBLISH / UNPUBLISH --><div class="control-box"><div class="notice-box"><div class="notice-heading">
+📢 PUBLIC PAGE DISPLAY CONTROL
 </div><p class="notice-description">
-Publish or remove a notice that covers the public Live Call booking form. This notice operates separately from the global pause/resume booking controls. Removing the notice reveals the booking form again. Customers who have already paid can still complete their registration.
+Publish the announcement to cover the public Live Call booking page. Unpublish it to reveal the normal page again. This control does not pause bookings, stop payments, or affect existing callers.
 </p><label class="notice-label" for="bookingNoticeInput">
-NOTICE MESSAGE
+PUBLIC ANNOUNCEMENT
 </label><textarea
 id="bookingNoticeInput"
 class="notice-textarea"
-maxlength="500"
-placeholder="TOO MANY CELEBRANTS, STAY ON THE QUEUE. WE WILL OPEN SOON."
-></textarea><div class="notice-buttons"><button
+readonly
+>TOO MANY CELEBRANTS, STAY ON THE QUEUE. WE WILL OPEN SOON.</textarea><div class="notice-buttons"><button
 type="button"
 class="notice-button publish-notice-button"
 id="publishBookingNoticeButton">
-📢 PUBLISH NOTICE
+📢 PUBLISH PAGE
 </button>
 
 <button
 type="button"
 class="notice-button remove-notice-button"
 id="removeBookingNoticeButton">
-✖ REMOVE NOTICE
+✖ UNPUBLISH PAGE
 </button>
 
 </div><div
@@ -235,26 +178,21 @@ class="notice-status"
 id="bookingNoticeAdminStatus"
 role="status"
 aria-live="polite">
-No notice update has been made yet.
+Checking public page status...
 </div></div>
 </div><!-- EXISTING MICROPHONE CONTROL --><div class="control-box">
-<div class="control-title">🎛️ LIVE MICROPHONE CONTROL</div>
-<div class="control-buttons">
-<button type="button" class="control-button general-mute active" id="generalMuteButton">
+<div class="control-title">🎛️ LIVE MICROPHONE CONTROL</div><div class="control-buttons"><button type="button" class="control-button general-mute active" id="generalMuteButton">
 🔇<br>GENERAL MUTE
-</button>
-<button type="button" class="control-button allow-one" id="allowOneButton">
+</button><button type="button" class="control-button allow-one" id="allowOneButton">
 🎙️<br>GENERAL MUTE + ALLOW 1 PERSON
-</button>
-</div>
+</button></div>
 </div><div class="message" id="controlMessage">
 🔇 General Mute is active. All callers are muted.
 </div><div class="callers-box">
 <div class="callers-header">
 <h2>📱 LIVE CALLERS</h2>
 <span class="caller-count" id="callerCount">0</span>
-</div>
-<div id="callersList">
+</div><div id="callersList">
 <div class="empty-callers">No callers connected.</div>
 </div>
 </div></section>
@@ -263,7 +201,7 @@ const loginButton=document.getElementById("loginButton");
 const adminMessage=document.getElementById("adminMessage");
 
 try{
-await import("./js/admin.js?v=4");
+await import("./js/admin.js?v=5");
 }catch(error){
 console.error("Kulzzy admin module failed:",error);
 loginButton.disabled=true;
