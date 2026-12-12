@@ -330,12 +330,17 @@ function startAdmin() {
 
     try {
 
-      // Remove only the public notice status.
+      // Unpublish by setting active to false.
+      // Keep the Firebase record instead of deleting it.
       // No booking, payment or caller settings are changed.
 
       await set(
         ref(db, BOOKING_NOTICE_PATH),
-        null
+        {
+          active: false,
+          message: "",
+          updatedAt: Date.now()
+        }
       );
 
       currentBookingNotice = "";
