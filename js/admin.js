@@ -165,6 +165,7 @@ allowOneButton.classList.toggle("active",allowOneMode);
 
 // ======================================================
 // GLOBAL BOOKING STATUS
+// EXISTING PAUSE/RESUME CONTROL — KEPT INDEPENDENT
 // ======================================================
 
 function renderBookingStatus(){
@@ -265,7 +266,6 @@ renderBookingStatus();
 
 try{
 
-// Write ONLY to the existing booking pause path.
 await set(ref(db,BOOKING_PAUSE_PATH),paused);
 
 bookingPaused=paused;
@@ -326,13 +326,28 @@ setBookingsPaused(false);
 
 // ======================================================
 // PUBLIC BOOKING NOTICE
+// FIXED ANNOUNCEMENT — NO CUSTOM TYPING REQUIRED
+// DOES NOT CHANGE GLOBAL PAUSE/RESUME STATUS
 // ======================================================
+
+function prepareFixedNotice(){
+
+if(bookingNoticeInput){
+
+bookingNoticeInput.value=DEFAULT_BOOKING_NOTICE;
+bookingNoticeInput.readOnly=true;
+bookingNoticeInput.setAttribute("readonly","readonly");
+
+}
+
+}
+
 
 function startBookingNoticeListener(){
 
 if(bookingNoticeUnsubscribe)return;
 
-if(!bookingNoticeInput)return;
+prepareFixedNotice();
 
 bookingNoticeUnsubscribe=onValue(
 
@@ -342,13 +357,17 @@ snapshot=>{
 
 const value=snapshot.val();
 
-if(typeof value==="string"){
+if(value===true){
 
-currentBookingNotice=value;
+currentBookingNotice=DEFAULT_BOOKING_NOTICE;
 
-}else if(value&&typeof value==="object"){
+}else if(typeof value==="string"&&value.trim()){
 
-currentBookingNotice=String(value.message||"");
+currentBookingNotice=DEFAULT_BOOKING_NOTICE;
+
+}else if(value&&typeof value==="object"&&value.active===true){
+
+currentBookingNotice=DEFAULT_BOOKING_NOTICE;
 
 }else{
 
@@ -356,20 +375,36 @@ currentBookingNotice="";
 
 }
 
-bookingNoticeInput.value=currentBookingNotice;
+prepareFixedNotice();
 
 if(currentBookingNotice){
 
 showNoticeStatus(
-"📢 A public booking notice is currently published.",
+"📢 PUBLIC NOTICE IS CURRENTLY PUBLISHED. New booking form is covered.",
 "success"
 );
+
+if(publishBookingNoticeButton){
+publishBookingNoticeButton.disabled=true;
+}
+
+if(removeBookingNoticeButton){
+removeBookingNoticeButton.disabled=false;
+}
 
 }else{
 
 showNoticeStatus(
-"No custom public booking notice is currently published."
+"Public notice is not published. The notice cover is inactive."
 );
+
+if(publishBookingNoticeButton){
+publishBookingNoticeButton.disabled=false;
+}
+
+if(removeBookingNoticeButton){
+removeBookingNoticeButton.disabled=true;
+}
 
 }
 
@@ -396,32 +431,6 @@ async function publishBookingNotice(){
 
 if(noticeActionInProgress)return;
 
-if(!bookingNoticeInput){
-
-showNoticeStatus(
-"Notice editor was not found on this page.",
-"error"
-);
-
-return;
-
-}
-
-const notice=bookingNoticeInput.value.trim();
-
-if(!notice){
-
-showNoticeStatus(
-"Please enter the notice message before publishing.",
-"error"
-);
-
-bookingNoticeInput.focus();
-
-return;
-
-}
-
 noticeActionInProgress=true;
 
 if(publishBookingNoticeButton){
@@ -433,42 +442,30 @@ removeBookingNoticeButton.disabled=true;
 }
 
 showNoticeStatus(
-"Publishing your notice and pausing new bookings..."
+"Publishing the fixed public booking notice..."
 );
 
 try{
 
-/*
-  Publish the notice and pause bookings together.
+// ONLY the notice path is changed.
+// The existing pause/resume setting is untouched.
 
-  Existing paid customers are not blocked by this
-  admin action. Their payment-return registration
-  process remains handled by index.html.
-*/
+await set(
+ref(db,BOOKING_NOTICE_PATH),
+DEFAULT_BOOKING_NOTICE
+);
 
-await update(ref(db),{
+currentBookingNotice=DEFAULT_BOOKING_NOTICE;
 
-[BOOKING_NOTICE_PATH]:notice,
-
-[BOOKING_PAUSE_PATH]:true
-
-});
-
-currentBookingNotice=notice;
-
-bookingPaused=true;
-
-bookingStatusLoaded=true;
-
-renderBookingStatus();
+prepareFixedNotice();
 
 showNoticeStatus(
-"✅ NOTICE PUBLISHED. New bookings are now paused. Visitors can see your message on the public booking page.",
+"✅ PUBLIC NOTICE PUBLISHED. The booking page will display the notice cover.",
 "success"
 );
 
 showControlMessage(
-"📢 Public booking notice published. New bookings paused globally."
+"📢 Public booking notice published. Existing pause/resume setting was not changed."
 );
 
 }catch(error){
@@ -490,11 +487,11 @@ showControlMessage(
 noticeActionInProgress=false;
 
 if(publishBookingNoticeButton){
-publishBookingNoticeButton.disabled=false;
+publishBookingNoticeButton.disabled=!!currentBookingNotice;
 }
 
 if(removeBookingNoticeButton){
-removeBookingNoticeButton.disabled=false;
+removeBookingNoticeButton.disabled=!currentBookingNotice;
 }
 
 }
@@ -506,11 +503,9 @@ async function removeBookingNotice(){
 
 if(noticeActionInProgress)return;
 
-const confirmed=window.confirm(
-"Remove the public booking notice and reopen new live-call bookings?"
-);
-
-if(!confirmed)return;
+if(!window.confirm(
+"Remove the public booking notice and reveal the booking form?"
+))return;
 
 noticeActionInProgress=true;
 
@@ -523,43 +518,30 @@ removeBookingNoticeButton.disabled=true;
 }
 
 showNoticeStatus(
-"Removing notice and reopening bookings..."
+"Removing the public booking notice..."
 );
 
 try{
 
-/*
-  Remove the custom notice and reopen bookings
-  in one Firebase multi-location update.
-*/
+// ONLY the notice is removed.
+// Global booking pause/resume remains unchanged.
 
-await update(ref(db),{
-
-[BOOKING_NOTICE_PATH]:null,
-
-[BOOKING_PAUSE_PATH]:false
-
-});
+await set(
+ref(db,BOOKING_NOTICE_PATH),
+null
+);
 
 currentBookingNotice="";
 
-bookingPaused=false;
-
-bookingStatusLoaded=true;
-
-if(bookingNoticeInput){
-bookingNoticeInput.value="";
-}
-
-renderBookingStatus();
+prepareFixedNotice();
 
 showNoticeStatus(
-"✅ Public notice removed. New live-call bookings are now OPEN.",
+"✅ PUBLIC NOTICE REMOVED. The notice cover is inactive.",
 "success"
 );
 
 showControlMessage(
-"▶ Public booking notice removed. Live-call bookings reopened globally."
+"▶ Public booking notice removed. Existing pause/resume setting was not changed."
 );
 
 }catch(error){
@@ -573,7 +555,7 @@ showNoticeStatus(
 );
 
 showControlMessage(
-"❌ Could not reopen bookings. Check Firebase permissions and connection."
+"❌ Could not remove notice. Check Firebase permissions and connection."
 );
 
 }finally{
@@ -581,11 +563,11 @@ showControlMessage(
 noticeActionInProgress=false;
 
 if(publishBookingNoticeButton){
-publishBookingNoticeButton.disabled=false;
+publishBookingNoticeButton.disabled=!!currentBookingNotice;
 }
 
 if(removeBookingNoticeButton){
-removeBookingNoticeButton.disabled=false;
+removeBookingNoticeButton.disabled=!currentBookingNotice;
 }
 
 }
