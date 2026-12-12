@@ -1,12 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html><html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#06152f">
-<title>Kulzzy Radio - Live Community Admin</title>
-
-<style>
+<title>Kulzzy Radio - Live Community Admin</title><style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{min-height:100vh;background:#06152f;color:#fff;font-family:Arial,Helvetica,sans-serif;padding:20px}
 .container{width:100%;max-width:900px;margin:auto}
@@ -178,115 +175,69 @@ body{padding:12px}
 .top-bar{align-items:flex-start}
 .top-title h1{font-size:19px}
 }
-</style>
-</head>
-
-<body>
-<div class="container">
-
-<section class="login-box" id="loginBox">
+</style></head><body>
+<div class="container"><section class="login-box" id="loginBox">
 <div class="logo-title">
 <h1>Kulzzy <span class="gold">Radio</span></h1>
 <p>Live Community Control Panel</p>
-</div>
-
-<div class="input-group">
+</div><div class="input-group">
 <label for="adminEmail">Admin Email</label>
 <input type="email" id="adminEmail" placeholder="Enter admin email" autocomplete="username" required>
-</div>
-
-<div class="input-group">
+</div><div class="input-group">
 <label for="adminPassword">Password</label>
 <input type="password" id="adminPassword" placeholder="Enter password" autocomplete="current-password" required>
-</div>
+</div><button type="button" class="login-button" id="loginButton">LOGIN</button>
 
-<button type="button" class="login-button" id="loginButton">LOGIN</button>
 <div class="error-message" id="adminMessage" role="status" aria-live="polite"></div>
-</section>
-
-<section class="admin-panel" id="adminPanel">
-
-<div class="top-bar">
+</section><section class="admin-panel" id="adminPanel"><div class="top-bar">
 <div class="top-title">
 <h1>🎙️ LIVE COMMUNITY CONTROL</h1>
 <p>Kulzzy Radio Network</p>
 </div>
 <button type="button" class="logout-button" id="logoutButton">LOGOUT</button>
-</div>
-
-<!-- GLOBAL BOOKING CONTROL -->
-<div class="control-box">
-<div class="control-title">🌍 GLOBAL LIVE CALL BOOKING CONTROL</div>
-
-<div id="bookingStatus" class="booking-status checking">
+</div><!-- GLOBAL BOOKING CONTROL --><div class="control-box">
+<div class="control-title">🌍 GLOBAL LIVE CALL BOOKING CONTROL</div><div id="bookingStatus" class="booking-status checking">
 <strong>CHECKING BOOKING STATUS...</strong>
 Please wait while the global booking status loads.
-</div>
-
-<div class="booking-buttons">
+</div><div class="booking-buttons">
 <button type="button" class="booking-button pause-button" id="pauseBookingsButton">
 ⏸ PAUSE BOOKINGS
-</button>
-
-<button type="button" class="booking-button resume-button" id="resumeBookingsButton">
+</button><button type="button" class="booking-button resume-button" id="resumeBookingsButton">
 ▶ RESUME BOOKINGS
 </button>
-</div>
-
-<!-- PUBLIC BOOKING NOTICE -->
-<div class="notice-box">
-
-<div class="notice-heading">
-📢 PUBLIC BOOKING NOTICE
-</div>
-
-<p class="notice-description">
-Write a message that visitors will see on the public Live Call booking page.
-Publishing the notice will pause new bookings. Customers who have already paid can still complete their registration.
-</p>
-
-<label class="notice-label" for="bookingNoticeInput">
+</div><!-- SEPARATE PUBLIC BOOKING NOTICE --><div class="notice-box"><div class="notice-heading">
+📢 PUBLIC BOOKING NOTICE COVER
+</div><p class="notice-description">
+Publish or remove a notice that covers the public Live Call booking form. This notice operates separately from the global pause/resume booking controls. Removing the notice reveals the booking form again. Customers who have already paid can still complete their registration.
+</p><label class="notice-label" for="bookingNoticeInput">
 NOTICE MESSAGE
-</label>
-
-<textarea
+</label><textarea
 id="bookingNoticeInput"
 class="notice-textarea"
 maxlength="500"
 placeholder="TOO MANY CELEBRANTS, STAY ON THE QUEUE. WE WILL OPEN SOON."
-></textarea>
-
-<div class="notice-buttons">
-
-<button
+></textarea><div class="notice-buttons"><button
 type="button"
 class="notice-button publish-notice-button"
 id="publishBookingNoticeButton">
-📢 PUBLISH NOTICE & PAUSE BOOKINGS
+📢 PUBLISH NOTICE
 </button>
 
 <button
 type="button"
 class="notice-button remove-notice-button"
 id="removeBookingNoticeButton">
-✖ REMOVE NOTICE & REOPEN BOOKINGS
+✖ REMOVE NOTICE
 </button>
 
-</div>
-
-<div
+</div><div
 class="notice-status"
 id="bookingNoticeAdminStatus"
 role="status"
 aria-live="polite">
 No notice update has been made yet.
-</div>
-
-</div>
-</div>
-
-<!-- EXISTING MICROPHONE CONTROL -->
-<div class="control-box">
+</div></div>
+</div><!-- EXISTING MICROPHONE CONTROL --><div class="control-box">
 <div class="control-title">🎛️ LIVE MICROPHONE CONTROL</div>
 <div class="control-buttons">
 <button type="button" class="control-button general-mute active" id="generalMuteButton">
@@ -296,13 +247,9 @@ No notice update has been made yet.
 🎙️<br>GENERAL MUTE + ALLOW 1 PERSON
 </button>
 </div>
-</div>
-
-<div class="message" id="controlMessage">
+</div><div class="message" id="controlMessage">
 🔇 General Mute is active. All callers are muted.
-</div>
-
-<div class="callers-box">
+</div><div class="callers-box">
 <div class="callers-header">
 <h2>📱 LIVE CALLERS</h2>
 <span class="caller-count" id="callerCount">0</span>
@@ -310,12 +257,8 @@ No notice update has been made yet.
 <div id="callersList">
 <div class="empty-callers">No callers connected.</div>
 </div>
-</div>
-
-</section>
-</div>
-
-<script type="module">
+</div></section>
+</div><script type="module">
 const loginButton=document.getElementById("loginButton");
 const adminMessage=document.getElementById("adminMessage");
 
@@ -329,7 +272,5 @@ adminMessage.textContent=
 "Admin code could not load: "+
 (error.message||"Check your internet connection and js folder files.");
 }
-</script>
-
-</body>
+</script></body>
 </html>
