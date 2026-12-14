@@ -1,7 +1,6 @@
 // ======================================================
 // KULZZY RADIO NETWORK — LIVE COMMUNITY ADMIN
-// PUBLIC PAGE PUBLISH / UNPUBLISH CONTROL
-// No global booking pause/resume functionality.
+// No payment or public notice controls.
 // Existing Firebase caller paths and WebRTC controls retained.
 // ======================================================
 
@@ -16,8 +15,7 @@ import {
 import {
   ref,
   onValue,
-  update,
-  set
+  update
 } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-database.js";
 
 function startAdmin() {
@@ -39,12 +37,6 @@ function startAdmin() {
   const callersList = $("callersList");
   const callerCount = $("callerCount");
 
-  // PUBLIC PAGE PUBLISH / UNPUBLISH ELEMENTS
-  const bookingNoticeInput = $("bookingNoticeInput");
-  const publishBookingNoticeButton = $("publishBookingNoticeButton");
-  const removeBookingNoticeButton = $("removeBookingNoticeButton");
-  const bookingNoticeAdminStatus = $("bookingNoticeAdminStatus");
-
   if (
     !loginBox ||
     !adminPanel ||
@@ -56,11 +48,6 @@ function startAdmin() {
     return;
   }
 
-  const BOOKING_NOTICE_PATH = "settings/liveCallBookingsNotice";
-
-  const DEFAULT_BOOKING_NOTICE =
-    "WE HAVE MANY CELEBRANTS CALLING. PLEASE STAY ON THE QUEUE. WE WILL RESUME SHORTLY.";
-
   let callers = {};
   let generalMute = true;
   let allowOneMode = false;
@@ -68,12 +55,9 @@ function startAdmin() {
   let connectedCaller = null;
 
   let callersUnsubscribe = null;
-  let bookingNoticeUnsubscribe = null;
 
   let webRTCModulePromise = null;
   let loginInProgress = false;
-  let noticeActionInProgress = false;
-  let currentBookingNotice = "";
 
   const showLoginMessage = message => {
     if (adminMessage) {
@@ -86,19 +70,6 @@ function startAdmin() {
       controlMessage.textContent = message || "";
     }
   };
-
-  function showNoticeStatus(message, type = "") {
-
-    if (!bookingNoticeAdminStatus) return;
-
-    bookingNoticeAdminStatus.textContent = message || "";
-
-    bookingNoticeAdminStatus.classList.remove("success", "error");
-
-    if (type) {
-      bookingNoticeAdminStatus.classList.add(type);
-    }
-  }
 
   function getWebRTC() {
 
@@ -161,303 +132,6 @@ function startAdmin() {
     if (allowOneButton) {
       allowOneButton.classList.toggle("active", allowOneMode);
     }
-
-  }
-
-  // ======================================================
-  // PUBLIC PAGE PUBLISH / UNPUBLISH CONTROL
-  // ======================================================
-
-  function prepareFixedNotice() {
-
-    if (bookingNoticeInput) {
-
-      bookingNoticeInput.value = DEFAULT_BOOKING_NOTICE;
-      bookingNoticeInput.readOnly = true;
-      bookingNoticeInput.setAttribute("readonly", "readonly");
-
-    }
-
-  }
-
-  function updateNoticeButtons() {
-
-    if (publishBookingNoticeButton) {
-
-      publishBookingNoticeButton.disabled =
-        noticeActionInProgress || !!currentBookingNotice;
-
-    }
-
-    if (removeBookingNoticeButton) {
-
-      removeBookingNoticeButton.disabled =
-        noticeActionInProgress || !currentBookingNotice;
-
-    }
-
-  }
-
-  function startBookingNoticeListener() {
-
-    if (bookingNoticeUnsubscribe) return;
-
-    prepareFixedNotice();
-
-    bookingNoticeUnsubscribe = onValue(
-
-      ref(db, BOOKING_NOTICE_PATH),
-
-      snapshot => {
-
-        const value = snapshot.val();
-
-        const published =
-          value === true ||
-          (typeof value === "string" && value.trim().length > 0) ||
-          (value && typeof value === "object" && value.active === true);
-
-        currentBookingNotice = published ? DEFAULT_BOOKING_NOTICE : "";
-
-        prepareFixedNotice();
-
-        if (published) {
-
-          showNoticeStatus(
-            "📢 PUBLIC PAGE IS CURRENTLY PUBLISHED. The notice cover is active on the public page.",
-            "success"
-          );
-
-        } else {
-
-          showNoticeStatus(
-            "PUBLIC PAGE IS UNPUBLISHED. The public booking page is visible normally."
-          );
-
-        }
-
-        updateNoticeButtons();
-
-      },
-
-      error => {
-
-        console.error("Public page status listener error:", error);
-
-        showNoticeStatus(
-          "❌ Cannot read publication status: " +
-          (error.message || "Firebase database error.") +
-          " Check the Firebase Database rules for settings/liveCallBookingsNotice.",
-          "error"
-        );
-
-      }
-
-    );
-
-  }
-
-  async function publishBookingNotice() {
-
-    if (noticeActionInProgress) return;
-
-    noticeActionInProgress = true;
-
-    updateNoticeButtons();
-
-    showNoticeStatus("Publishing the public page...");
-
-    try {
-
-      // Publish only the public notice status.
-      // No booking, payment or caller settings are changed.
-
-      await set(
-        ref(db, BOOKING_NOTICE_PATH),
-        {
-          active: true,
-          message: DEFAULT_BOOKING_NOTICE,
-          updatedAt: Date.now()
-        }
-      );
-
-      currentBookingNotice = DEFAULT_BOOKING_NOTICE;
-
-      prepareFixedNotice();
-
-      showNoticeStatus(
-        "✅ PUBLIC PAGE PUBLISHED. The notice cover is now visible to visitors.",
-        "success"
-      );
-
-      showControlMessage(
-        "📢 Public page published. Booking and payment systems were not changed."
-      );
-
-    } catch (error) {
-
-      console.error("Public page publishing error:", error);
-
-      showNoticeStatus(
-        "❌ Could not publish the public page: " +
-        (error.message || "Firebase update failed."),
-        "error"
-      );
-
-    } finally {
-
-      noticeActionInProgress = false;
-
-      updateNoticeButtons();
-
-    }
-
-  }
-
-  async function removeBookingNotice() {
-
-    if (noticeActionInProgress) return;
-
-    if (!window.confirm(
-      "Unpublish the notice and reveal the normal public booking page?"
-    )) return;
-
-    noticeActionInProgress = true;
-
-    updateNoticeButtons();
-
-    showNoticeStatus("Unpublishing the public page...");
-
-    try {
-
-      // ======================================================
-      // FIREBASE UNPUBLISH DIAGNOSTICS
-      // ======================================================
-
-      const noticeReference = ref(db, BOOKING_NOTICE_PATH);
-
-      console.group("KULZZY RADIO — UNPUBLISH DIAGNOSTICS");
-
-      console.log(
-        "Authenticated admin UID:",
-        auth.currentUser?.uid || "NO AUTHENTICATED USER"
-      );
-
-      console.log(
-        "Authenticated admin email:",
-        auth.currentUser?.email || "EMAIL NOT AVAILABLE"
-      );
-
-      console.log(
-        "Firebase database URL:",
-        db.app.options.databaseURL || "DATABASE URL NOT AVAILABLE"
-      );
-
-      console.log(
-        "Database path:",
-        BOOKING_NOTICE_PATH
-      );
-
-      console.log(
-        "Full Firebase reference:",
-        noticeReference.toString()
-      );
-
-      console.groupEnd();
-
-      // Unpublish by setting active to false.
-      // Keep the Firebase record instead of deleting it.
-      // No booking, payment or caller settings are changed.
-
-      await set(
-        noticeReference,
-        {
-          active: false,
-          message: "",
-          updatedAt: Date.now()
-        }
-      );
-
-      currentBookingNotice = "";
-
-      prepareFixedNotice();
-
-      showNoticeStatus(
-        "✅ PUBLIC PAGE UNPUBLISHED. The normal public booking page is visible again.",
-        "success"
-      );
-
-      showControlMessage(
-        "▶ Public page unpublished. Booking and payment systems were not changed."
-      );
-
-      console.log(
-        "KULZZY RADIO: Public page successfully unpublished."
-      );
-
-    } catch (error) {
-
-      console.error(
-        "PUBLIC PAGE UNPUBLISH FAILED:",
-        error
-      );
-
-      console.error(
-        "UNPUBLISH ERROR CODE:",
-        error.code || "NOT AVAILABLE"
-      );
-
-      console.error(
-        "UNPUBLISH ERROR MESSAGE:",
-        error.message || "Firebase update failed."
-      );
-
-      console.error(
-        "ADMIN UID AT FAILURE:",
-        auth.currentUser?.uid || "NO AUTHENTICATED USER"
-      );
-
-      console.error(
-        "DATABASE URL AT FAILURE:",
-        db.app.options.databaseURL || "NOT AVAILABLE"
-      );
-
-      console.error(
-        "DATABASE PATH AT FAILURE:",
-        BOOKING_NOTICE_PATH
-      );
-
-      showNoticeStatus(
-        "❌ Could not unpublish the public page: " +
-        (error.message || "Firebase update failed."),
-        "error"
-      );
-
-    } finally {
-
-      noticeActionInProgress = false;
-
-      updateNoticeButtons();
-
-    }
-
-  }
-
-  if (publishBookingNoticeButton) {
-
-    publishBookingNoticeButton.addEventListener(
-      "click",
-      publishBookingNotice
-    );
-
-  }
-
-  if (removeBookingNoticeButton) {
-
-    removeBookingNoticeButton.addEventListener(
-      "click",
-      removeBookingNotice
-    );
 
   }
 
@@ -572,22 +246,6 @@ function startAdmin() {
     }
 
     callersUnsubscribe = null;
-
-  }
-
-  function stopBookingNoticeListener() {
-
-    if (typeof bookingNoticeUnsubscribe === "function") {
-
-      try {
-        bookingNoticeUnsubscribe();
-      } catch (error) {
-        console.warn(error);
-      }
-
-    }
-
-    bookingNoticeUnsubscribe = null;
 
   }
 
@@ -1265,8 +923,6 @@ function startAdmin() {
 
         stopCallerListener();
 
-        stopBookingNoticeListener();
-
         await signOut(auth);
 
       } catch (error) {
@@ -1314,8 +970,6 @@ function startAdmin() {
 
         startCallerListener();
 
-        startBookingNoticeListener();
-
         updateControlUI();
 
         console.log(
@@ -1326,8 +980,6 @@ function startAdmin() {
       } else {
 
         stopCallerListener();
-
-        stopBookingNoticeListener();
 
         loginBox.style.display = "block";
 
